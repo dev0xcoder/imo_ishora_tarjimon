@@ -5,6 +5,7 @@ API hujjatlari:   http://localhost:8000/docs
 """
 from __future__ import annotations
 
+import inspect
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
@@ -26,11 +27,18 @@ async def lifespan(_: FastAPI):
     yield
 
 
+_fastapi_kwargs = (
+    {"telemetry": {"tracing": False, "metrics": False, "logs": False}}
+    if "telemetry" in inspect.signature(FastAPI.__init__).parameters
+    else {}
+)
+
 app = FastAPI(
     title="O'zbek imo-ishora tili tarjimoni API",
     description="Imo-ishora <-> o'zbek tili ikki tomonlama tarjima, lug'at va model boshqaruvi.",
     version="1.0.0",
     lifespan=lifespan,
+    **_fastapi_kwargs,
 )
 app.add_middleware(
     CORSMiddleware,
