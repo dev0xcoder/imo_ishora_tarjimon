@@ -232,6 +232,21 @@ export default function DictionaryPage() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={async () => {
+              try {
+                const res = await api.restoreDefaults()
+                await refreshAll()
+                notify('ok', `Tayyor o‘zbek bazasi tiklandi (+${res.added_signs} ta ishora, +${res.added_samples} ta namuna).`)
+              } catch (err) {
+                notify('err', err.message)
+              }
+            }}
+            className="btn-secondary btn-sm"
+          >
+            <ShieldCheck className="h-4 w-4 text-accent-600" /> Tayyor bazani tiklash (119 ta)
+          </button>
           <button type="button" onClick={handleRetrain} className="btn-secondary btn-sm">
             <RefreshCw className="h-4 w-4 text-brand-600" /> Modelni qayta o‘qitish
           </button>

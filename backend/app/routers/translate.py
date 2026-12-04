@@ -9,6 +9,7 @@ from fastapi.responses import Response, StreamingResponse
 from .. import db
 from ..schemas import CATEGORIES, ComposeRequest, HistoryCreate, RecognizeRequest, TextTranslateRequest
 from ..services import recognizer as rec_service
+from ..services.seed_loader import load_seed_into_db
 from ..services.text_to_sign import translate_text
 from ..services.tts_service import TTSUnavailable, synthesize
 from ..services.uzbek_text import compose_sentence, normalize_key
@@ -19,7 +20,7 @@ router = APIRouter(prefix="/api", tags=["Tarjima"])
 # ------------------------------------------------------------ imo-ishora -> matn
 @router.post("/recognize")
 def recognize(body: RecognizeRequest):
-    return rec_service.get_recognizer().predict(body.frames)
+    return rec_service.get_recognizer().predict(body.frames, mode=body.mode)
 
 
 @router.post("/compose")
@@ -129,3 +130,10 @@ def import_dataset(payload: dict):
                 added_samples += 1
     rec_service.mark_dataset_changed()
     return {"added_signs": added_signs, "added_samples": added_samples}
+
+
+@router.post("/dataset/restore-defaults")
+def restore_defaults():
+    res = load_seed_into_db()
+    rec_service.mark_dataset_changed()
+    return res

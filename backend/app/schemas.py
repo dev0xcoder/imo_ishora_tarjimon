@@ -34,6 +34,7 @@ class SampleCreate(BaseModel):
 class RecognizeRequest(BaseModel):
     frames: list[dict[str, Any]] = Field(..., min_length=1, max_length=600)
     provisional: bool = False
+    mode: Literal["words", "dactyl", "all"] = "words"
 
 
 class TextTranslateRequest(BaseModel):

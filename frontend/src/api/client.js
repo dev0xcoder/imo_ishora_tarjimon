@@ -60,8 +60,8 @@ export const api = {
   signAnimation: (id, signal) => request(`/signs/${id}/animation`, { signal }),
 
   // Tarjima
-  recognize: (frames, provisional = false, signal) =>
-    request('/recognize', { method: 'POST', body: { frames, provisional }, signal }),
+  recognize: (frames, provisional = false, mode = 'words', signal) =>
+    request('/recognize', { method: 'POST', body: { frames, provisional, mode }, signal }),
   translateText: (text, saveHistory = true) =>
     request('/translate/text', { method: 'POST', body: { text, save_history: saveHistory } }),
   compose: (words) => request('/compose', { method: 'POST', body: { words } }),
@@ -85,4 +85,5 @@ export const api = {
   // Dataset
   exportUrl: () => `${API_BASE}/dataset/export`,
   importDataset: (data) => request('/dataset/import', { method: 'POST', body: data }),
+  restoreDefaults: () => request('/dataset/restore-defaults', { method: 'POST' }),
 }

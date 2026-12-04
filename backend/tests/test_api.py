@@ -11,6 +11,7 @@ os.environ["IMO_DATA_DIR"] = _tmp
 os.environ["IMO_MODEL_DIR"] = _tmp
 os.environ["IMO_DB_PATH"] = os.path.join(_tmp, "test.db")
 os.environ["IMO_TTS_ENABLED"] = "0"
+os.environ["IMO_AUTO_SEED"] = "0"
 
 from fastapi.testclient import TestClient  # noqa: E402
 
@@ -128,3 +129,43 @@ def test_full_flow():
         # O'chirish
         assert c.delete(f"/api/signs/{ids['updown']}").status_code == 204
         assert c.get("/api/model/status").json()["num_signs"] == 2
+
+        # Tozalab, o'rnatilgan 119 ta o'zbek imo-ishora bazasini tekshirish
+        for s in c.get("/api/signs").json():
+            c.delete(f"/api/signs/{s['id']}")
+
+        res_seed = c.post("/api/dataset/restore-defaults").json()
+        assert res_seed["seeded"] and res_seed["added_signs"] >= 115
+        st2 = c.get("/api/model/status").json()
+        assert st2["trained"] and st2["num_word_signs"] >= 85 and st2["num_dactyl_signs"] == 29
+        assert st2["loo_accuracy"] >= 0.90, st2
+
+        # So'z va iboralarni tanib olish (UzSLR-50 + UzbOI)
+        signs_by_word = {s["word"]: s["id"] for s in c.get("/api/signs").json()}
+        for target_word in ("Assalomu alaykum", "Salom", "Yaxshi", "Rahmat", "Kitob", "Yordam"):
+            anim_frames = c.get(f"/api/signs/{signs_by_word[target_word]}/animation").json()["frames"]
+            pred = c.post("/api/recognize", json={"frames": anim_frames, "mode": "words"}).json()
+            assert pred["status"] == "recognized" and pred["word"] == target_word, (target_word, pred)
+
+        # Daktil harflarini tanib olish (kamerada joylashuv siljiganda ham!)
+        for letter in ("A", "B", "O'", "G'", "Sh"):
+            anim_frames = c.get(f"/api/signs/{signs_by_word[letter]}/animation").json()["frames"]
+            shifted = [
+                {
+                    **f,
+                    "rh": [[p[0] + 0.22, p[1] - 0.14, 0.0] for p in f["rh"]] if f["rh"] else None,
+                }
+                for f in anim_frames
+            ]
+            pred_d = c.post("/api/recognize", json={"frames": shifted, "mode": "dactyl"}).json()
+            assert pred_d["status"] == "recognized" and pred_d["word"] == letter, (letter, pred_d)
+
+        # Matndan 3D imo-ishoraga 100% qamrov (ibora + o'zak + sinonim + daktil)
+        tr_full = c.post(
+            "/api/translate/text",
+            json={"text": "Assalomu alaykum, qalaysiz? Mening ismim Sardor, Toshkentdanman!"},
+        ).json()
+        assert tr_full["coverage"] == 1.0, tr_full
+        assert tr_full["items"][0]["word"] == "Assalomu alaykum"
+        assert any(it["type"] == "fingerspell" for it in tr_full["items"])
+

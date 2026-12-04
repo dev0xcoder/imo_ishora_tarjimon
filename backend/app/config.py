@@ -24,6 +24,9 @@ RECOGNIZER = os.getenv("IMO_RECOGNIZER", "knn")
 # Har bir namuna qo'shilganda modelni avtomatik qayta o'qitish
 AUTO_TRAIN = os.getenv("IMO_AUTO_TRAIN", "1") == "1"
 
+# Baza bo'sh bo'lganda o'rnatilgan o'zbek imo-ishora datasetini avtomatik yuklash
+AUTO_SEED = os.getenv("IMO_AUTO_SEED", "1") == "1"
+
 # Ketma-ketlik uzunligi (har bir imo-ishora shu songa qayta namunalanadi)
 SEQ_LEN = int(os.getenv("IMO_SEQ_LEN", "20"))
 

@@ -86,17 +86,18 @@ Brauzerda `http://localhost:5173` manzilini oching.
 
 ---
 
-## 3. Dataset, AI Model va tashqi API talablari
+## 3. O‘rnatilgan O‘zbek imo-ishora tili dataseti (119 ta ishora tayyor!)
 
-1. **O‘zbek imo-ishora tili dataseti (`Lug‘at va o‘qitish` sahifasi — `/lugat`):**
-   - Ochiq internetda tayyor, tasdiqlangan O‘zbek imo-ishora tili (UzSL) 3D-landmark dataseti mavjud bo‘lmagani va xorijiy (ASL/RSL) datasetlarni o‘zbek tili deb ko‘rsatish qat’iyan man etilgani sababli, platforma ichida **to‘liq dataset yig‘ish va model o‘qitish studiyasi** yaratilgan.
-   - O‘zbekiston karlar jamiyati mutaxassisi yoki surdotarjimon `/lugat` sahifasiga kirib, har bir o‘zbek so‘zi uchun kamera qarshisida 5–10 tadan namuna yozib oladi.
-   - Har bir namuna saqlanganda **Holistik kNN** modeli soniya ulushida avtomatik qayta o‘qitiladi va shu zahoti ham **1-yo‘nalishda (Kamera → Matn)** taniy boshlaydi, ham **2-yo‘nalishda (Matn → 3D Avatar)** haqiqiy o‘zbek imo-ishorasi sifatida ko‘rsatiladi.
-   - Yig‘ilgan bazani `/api/dataset/export` (`Dataset eksport (JSON)`) orqali saqlab olish va boshqa serverlarga import qilish mumkin.
+Platforma birinchi marta ishga tushirilgandayoq (`backend/app/seed_data/uzsl_seed.json.gz` orqali) **119 ta haqiqiy o‘zbek imo-ishorasi va 618 ta namuna** bilan tayyor o‘qitilgan holda ochiladi:
 
-2. **Katta milliy dataset uchun chuqur neyron tarmoq (`ml/`):**
-   - Lug‘at yuzlab so‘z va minglab namunalarga yetganda `PyTorch` o‘rnatib (`pip install torch`), `python ml/train_sequence_model.py --epochs 80` buyrug‘ini ishga tushiring.
-   - So‘ngra backendni `IMO_RECOGNIZER=torch` muhit o‘zgaruvchisi bilan ishga tushirsangiz, server avtomatik ravishda ikki yo‘nalishli **BiGRU + Temporal Attention** neyron tarmog‘iga o‘tadi.
+1. **UzSLR-50 dinamik video imo-ishoralari (`akkomron/uzslr-isolated-dynamic`):**
+   - 50 ta real o‘zbek imo-ishorasi (*Assalomu alaykum, Iltimos, Yordam, Javob, Maktab, Kitob, Bozor, Restoran, Mehmonxona, Metro, Poyezd, Televizor, Internet, Musiqa, Futbol, Eshik, Ochish, Yopish, Qidirish, Turish, Birga, Mehribon, Toza, Kichik, Ovqat tayyorlash, Stakan, Sovun, Bahor, Qish, Yomg‘ir, Qor* va boshqalar).
+2. **Kundalik muloqot so‘zlari, savol olmoshlari va sonlar (`UzbOI / imo-ishora.uz`):**
+   - 40 ta ko‘p ishlatiladigan so‘z va raqamlar (*Salom, Rahmat, Kechirasiz, Xayr, Ha, Yo‘q, Yaxshi, Yomon, Men, Siz, Tushundim, Tushunmadim, Ism, Do‘st, Oila, Uy, Suv, Ovqat, Shifokor, Og‘riq, Telefon, Ish, Sevaman, Bugun, Ertaga, Nima, Qayerda, Qanday, Qachon, Kim* hamda *1–10 sonlari*).
+3. **O‘zbek daktil alifbosi (`Mrkomiljon/uzbek-sign-language` MediaPipe dataseti + o‘zbek harflari):**
+   - O‘zbek lotin alifbosining **barcha 29 ta harfi** (`A–Z, O‘, G‘, Sh, Ch, Ng`). Kamera sahifasida ham **«So‘z va iboralar»**, ham **«Daktil — harflab»** rejimi mavjud; Matndan 3D avatarga o‘girishda esa har qanday ism va notanish o‘zbek so‘zi 100% daktil alifbosida harflab ko‘rsatiladi.
+4. **Yangi imo-ishoralar qo‘shish (`/lugat`) va PyTorch BiGRU (`ml/`):**
+   - Qo‘shimcha imo-ishoralarni kamera orqali yozib qo‘shish, JSON eksport/import qilish va katta korpus uchun `python ml/train_sequence_model.py` orqali **BiGRU + Attention** modelini o‘qitish imkoniyati mavjud.
 
 3. **O‘zbekcha Text-to-Speech (Ovoz chiqarish):**
    - Backend `edge-tts` orqali Microsoft neyron o‘zbek ovozlaridan (`uz-UZ-MadinaNeural` va `uz-UZ-SardorNeural`) foydalanadi (internet aloqasi kerak). Internet bo‘lmaganda frontend avtomatik ravishda brauzerning ichki `Web Speech API` (`uz-UZ`) tizimiga o‘tadi.

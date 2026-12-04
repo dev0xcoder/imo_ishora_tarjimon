@@ -1,12 +1,5 @@
-// Uzluksiz video oqimidan alohida imo-ishoralarni ajratib olish (segmentatsiya).
-//
-// Imo-ishora boshlanadi: qo'l(lar) kadrda paydo bo'lganda yoki harakatsizlikdan keyin harakat boshlanganda.
-// Imo-ishora tugaydi:
-//   * qo'llar `handLossFrames` kadr davomida ko'rinmasa (qo'l tushirildi);
-//   * harakatdan keyin `stillFrames` kadr harakatsiz turilsa (pauza);
-//   * `maxFrames` ga yetsa.
-// Bir xil segmentator ham tarjima, ham lug'atga namuna yozishda ishlatiladi - bu o'qitish va
-// tanib olish ma'lumotlarining bir xil bo'lishini ta'minlaydi.
+// Uzluksiz video oqimidan ham dinamik harakatli imo-ishoralarni, ham turg'un ushlab turilgan
+// imo-ishora va daktil harflarini qo'lni tushirmasdan ravon ajratib oluvchi segmentator.
 import { SEGMENTER_DEFAULTS } from '../config'
 import { hasHands, P, trimInactive } from './landmarks'
 
@@ -23,10 +16,26 @@ function motionScale(frame) {
 function keyPoints(frame) {
   const pts = []
   for (const h of [frame.lh, frame.rh]) {
-    if (h) pts.push(h[0], h[8], h[4], h[12])
-    else pts.push(null, null, null, null)
+    if (h) pts.push(h[0], h[8], h[4], h[12], h[16], h[20])
+    else pts.push(null, null, null, null, null, null)
   }
   return pts
+}
+
+/** Barmoqlar shakli o'zgarganini aniqlash (bilak joyida tursa ham harf almashganda sezadi). */
+function shapeSignature(frame) {
+  const h = frame?.rh || frame?.lh
+  if (!h) return null
+  const w = h[0]
+  const palm = Math.hypot(h[9][0] - w[0], h[9][1] - w[1]) || 0.08
+  return [4, 8, 12, 16, 20].map((i) => Math.hypot(h[i][0] - w[0], h[i][1] - w[1]) / palm)
+}
+
+function shapeDiff(sigA, sigB) {
+  if (!sigA || !sigB) return 1
+  let sum = 0
+  for (let i = 0; i < sigA.length; i++) sum += Math.abs(sigA[i] - sigB[i])
+  return sum / sigA.length
 }
 
 export function frameMotion(prev, cur) {
@@ -40,7 +49,7 @@ export function frameMotion(prev, cur) {
       sum += Math.hypot(a[i][0] - b[i][0], a[i][1] - b[i][1])
       n++
     } else if (a[i] || b[i]) {
-      sum += 0.05 // qo'l paydo bo'lishi / yo'qolishi ham harakat
+      sum += 0.05
       n++
     }
   }
@@ -48,13 +57,13 @@ export function frameMotion(prev, cur) {
 }
 
 export class SignSegmenter {
-  /**
-   * @param {object} opts
-   * @param {(frames: object[], info: object) => void} opts.onSegment - imo-ishora tugaganda
-   * @param {(state: string, frames: object[]) => void} [opts.onState]
-   */
   constructor(opts = {}) {
-    this.cfg = { ...SEGMENTER_DEFAULTS, ...opts }
+    this.cfg = {
+      ...SEGMENTER_DEFAULTS,
+      stillFrames: 11,
+      holdFrames: 13,
+      ...opts,
+    }
     this.onSegment = opts.onSegment || (() => {})
     this.onState = opts.onState || (() => {})
     this.reset()
@@ -69,6 +78,8 @@ export class SignSegmenter {
     this.moved = 0
     this.prev = null
     this.motion = 0
+    this.cooldownShape = null
+    this.cooldownFrames = 0
     this.emitState()
   }
 
@@ -82,7 +93,10 @@ export class SignSegmenter {
 
   finalize(reason) {
     const frames = trimInactive(this.buffer)
-    const ok = frames.length >= this.cfg.minFrames && this.moved >= 2
+    const ok = frames.length >= this.cfg.minFrames
+    const lastFrame = frames[frames.length - 1]
+    this.cooldownShape = shapeSignature(lastFrame)
+    this.cooldownFrames = 0
     this.buffer = []
     this.miss = 0
     this.still = 0
@@ -92,11 +106,9 @@ export class SignSegmenter {
     if (ok) this.onSegment(frames, { reason })
   }
 
-  /** Har bir yangi kadr uchun chaqiriladi. */
   push(frame) {
     const m = frameMotion(this.prev, frame)
-    // silliqlangan harakat darajasi
-    this.motion = this.motion * 0.6 + m * 0.4
+    this.motion = this.motion * 0.55 + m * 0.45
     this.prev = frame
     const hands = hasHands(frame)
     const moving = this.motion > this.cfg.motionThreshold
@@ -117,7 +129,7 @@ export class SignSegmenter {
     }
 
     if (this.state === 'cooldown') {
-      // Pauzadan keyin: yangi harakat boshlansa yoki qo'llar tushirilsa
+      this.cooldownFrames++
       if (!hands) {
         this.miss++
         if (this.miss >= this.cfg.handLossFrames) {
@@ -125,12 +137,16 @@ export class SignSegmenter {
           this.miss = 0
           this.emitState()
         }
-      } else if (moving) {
+        return
+      }
+      this.miss = 0
+      const curSig = shapeSignature(frame)
+      const changedShape = shapeDiff(this.cooldownShape, curSig) > 0.16 && this.cooldownFrames >= 6
+      if (moving || changedShape) {
         this.state = 'active'
         this.buffer = [frame]
-        this.moved = 1
+        this.moved = moving ? 1 : 0
         this.still = 0
-        this.miss = 0
         this.emitState()
       }
       return
@@ -144,17 +160,25 @@ export class SignSegmenter {
     } else {
       this.miss = 0
     }
+
     if (moving) {
       this.moved++
       this.still = 0
     } else if (hands) {
       this.still++
-      if (this.moved >= 3 && this.still >= this.cfg.stillFrames) return this.finalize('pause')
+      // 1) Harakatli imo-ishora tugab qisqa pauza bo'lganda
+      if (this.moved >= 2 && this.still >= this.cfg.stillFrames) {
+        return this.finalize('pause')
+      }
+      // 2) Turg'un imo-ishora yoki daktil harfi ushlab turilganda ("Yaxshi", "Men", "A", "B", sonlar)
+      if (this.buffer.length >= this.cfg.holdFrames && this.still >= this.cfg.holdFrames) {
+        return this.finalize('hold')
+      }
     }
+
     if (this.buffer.length >= this.cfg.maxFrames) this.finalize('max_length')
   }
 
-  /** Joriy (tugallanmagan) imo-ishora kadrlari - taxminiy natija uchun. */
   current() {
     return this.state === 'active' ? trimInactive(this.buffer) : []
   }

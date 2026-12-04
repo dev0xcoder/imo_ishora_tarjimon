@@ -49,12 +49,13 @@ _TOKEN_RE = re.compile(r"[a-z0-9]+(?:'[a-z0-9]*)*")
 
 
 def tokenize(text: str) -> list[str]:
-    """Normallashtirilgan matnni so'zlarga ajratadi (tinish belgilari tashlanadi)."""
+    """Normallashtirilgan matnni so'zlarga ajratadi (o' va g' harflaridagi apostrof saqlanadi)."""
     norm = normalize_text(text)
     tokens = []
     for t in _TOKEN_RE.findall(norm):
-        t = t.strip("'")
-        # o' va g' dagi apostrofni saqlaymiz, boshqa so'z oxiridagi apostrofni olib tashlaymiz
+        t = t.lstrip("'")
+        while t.endswith("'") and not t.endswith(("o'", "g'")):
+            t = t[:-1]
         if t:
             tokens.append(t)
     return tokens

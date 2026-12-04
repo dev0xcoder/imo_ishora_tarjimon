@@ -14,11 +14,14 @@ from fastapi.middleware.gzip import GZipMiddleware
 from . import config, db
 from .routers import signs, translate
 from .services.recognizer import get_recognizer
+from .services.seed_loader import ensure_seeded
 
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     db.init_db()
+    if config.AUTO_SEED:
+        ensure_seeded()
     get_recognizer()  # modelni yuklash yoki o'qitish
     yield
 

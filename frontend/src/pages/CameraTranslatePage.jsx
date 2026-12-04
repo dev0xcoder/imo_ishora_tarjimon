@@ -1,5 +1,6 @@
 import {
-  AlertTriangle, BookmarkPlus, Check, Copy, Delete, MessageSquareText, PlusCircle, Sparkles, Square, Trash2, Volume2,
+  AlertTriangle, BookmarkPlus, Check, ChevronDown, ChevronUp, Copy, Delete, Hand, Keyboard,
+  MessageSquareText, PlusCircle, Space, Sparkles, Square, Trash2, Volume2,
 } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
@@ -17,17 +18,23 @@ function composeLocal(words) {
 
 export default function CameraTranslatePage() {
   const navigate = useNavigate()
+  const [mode, setMode] = useState('words') // 'words' | 'dactyl'
   const [words, setWords] = useState([])
-  const [liveHint, setLiveHint] = useState(null) // { status, word, message, confidence, candidates }
+  const [spelling, setSpelling] = useState('') // Daktil rejimida joriy harflanayotgan so'z
+  const [liveHint, setLiveHint] = useState(null)
   const [segState, setSegState] = useState('idle')
   const [camActive, setCamActive] = useState(false)
   const [modelInfo, setModelInfo] = useState(null)
+  const [allSigns, setAllSigns] = useState([])
+  const [showGuide, setShowGuide] = useState(false)
   const [voice, setVoice] = useState('ayol')
   const [autoSpeak, setAutoSpeak] = useState(false)
   const [speaking, setSpeaking] = useState(false)
   const [copied, setCopied] = useState(false)
   const [savedNotice, setSavedNotice] = useState(false)
 
+  const modeRef = useRef(mode)
+  modeRef.current = mode
   const autoSpeakRef = useRef(autoSpeak)
   autoSpeakRef.current = autoSpeak
   const voiceRef = useRef(voice)
@@ -39,28 +46,38 @@ export default function CameraTranslatePage() {
 
   useEffect(() => {
     api.modelStatus().then(setModelInfo).catch(() => {})
+    api.listSigns().then(setAllSigns).catch(() => {})
     return () => stopSpeaking()
+  }, [])
+
+  const appendRecognized = useCallback((wordStr) => {
+    if (modeRef.current === 'dactyl') {
+      const ch = wordStr.toLowerCase()
+      setSpelling((prev) => prev + ch)
+    } else {
+      setWords((prev) => [...prev, wordStr])
+      if (autoSpeakRef.current) {
+        speak(wordStr, { voice: voiceRef.current }).catch(() => {})
+      }
+    }
   }, [])
 
   const recognizeFinal = useCallback(async (frames) => {
     provisionalAbort.current?.abort()
     try {
-      const res = await api.recognize(frames, false)
+      const res = await api.recognize(frames, false, modeRef.current)
       setLiveHint(res)
       if (res.status === 'recognized' && res.word) {
         const now = Date.now()
-        // Aynan bir xil imo-ishora 1.2 soniya ichida ikki marta tushib qolishini oldini olish
-        if (lastRecognizedRef.current.word === res.word && now - lastRecognizedRef.current.at < 1200) return
+        const cooldownMs = modeRef.current === 'dactyl' ? 950 : 1200
+        if (lastRecognizedRef.current.word === res.word && now - lastRecognizedRef.current.at < cooldownMs) return
         lastRecognizedRef.current = { word: res.word, at: now }
-        setWords((prev) => [...prev, res.word])
-        if (autoSpeakRef.current) {
-          speak(res.word, { voice: voiceRef.current }).catch(() => {})
-        }
+        appendRecognized(res.word)
       }
     } catch (e) {
       setLiveHint({ status: 'error', message: e.message })
     }
-  }, [])
+  }, [appendRecognized])
 
   const segmenterRef = useRef(null)
   if (!segmenterRef.current) {
@@ -70,20 +87,33 @@ export default function CameraTranslatePage() {
     })
   }
 
-  // Imo-ishora davom etayotganda har 650 ms da oraliq (real vaqt) taxminni yangilash
+  // Rejim o'zgarganda segmentator sozlamalarini moslashtirish
+  useEffect(() => {
+    if (mode === 'dactyl') {
+      segmenterRef.current?.setConfig({ minFrames: 6, holdFrames: 10, stillFrames: 9 })
+    } else {
+      if (spelling) {
+        setWords((w) => [...w, spelling])
+        setSpelling('')
+      }
+      segmenterRef.current?.setConfig({ minFrames: 7, holdFrames: 13, stillFrames: 11 })
+    }
+    segmenterRef.current?.reset()
+  }, [mode]) // eslint-disable-line react-hooks/exhaustive-deps
+
   const handleFrame = useCallback((frame) => {
     const seg = segmenterRef.current
     seg.push(frame)
     const now = performance.now()
-    if (seg.state === 'active' && now - lastProvisionalAt.current > 650) {
+    if (seg.state === 'active' && now - lastProvisionalAt.current > 600) {
       const cur = seg.current()
-      if (cur.length >= 8) {
+      if (cur.length >= 6) {
         lastProvisionalAt.current = now
         provisionalAbort.current?.abort()
         const ctrl = new AbortController()
         provisionalAbort.current = ctrl
         api
-          .recognize(cur, true, ctrl.signal)
+          .recognize(cur, true, modeRef.current, ctrl.signal)
           .then((res) => {
             if (res.status === 'recognized') {
               setLiveHint({ ...res, provisional: true })
@@ -99,7 +129,16 @@ export default function CameraTranslatePage() {
     if (!active) segmenterRef.current?.reset()
   }, [])
 
-  const sentence = composeLocal(words)
+  const commitSpellingWord = () => {
+    if (!spelling) return
+    const finished = spelling
+    setWords((w) => [...w, finished])
+    setSpelling('')
+    if (autoSpeak) speak(finished, { voice }).catch(() => {})
+  }
+
+  const combinedWords = spelling ? [...words, spelling] : words
+  const sentence = composeLocal(combinedWords)
 
   const handleSpeak = async () => {
     if (!sentence) return
@@ -125,31 +164,45 @@ export default function CameraTranslatePage() {
     setTimeout(() => setCopied(false), 1600)
   }
 
+  const handleBackspace = () => {
+    if (spelling) {
+      setSpelling((s) => s.slice(0, -1))
+    } else {
+      setWords((w) => w.slice(0, -1))
+    }
+  }
+
   const handleClear = () => {
     if (sentence) {
-      api.addHistory('sign_to_text', `${words.length} ta imo-ishora`, sentence, { words }).catch(() => {})
+      api.addHistory('sign_to_text', `${combinedWords.length} ta so‘z`, sentence, { words: combinedWords }).catch(() => {})
     }
     setWords([])
+    setSpelling('')
     setLiveHint(null)
     stopSpeaking()
   }
 
   const handleSaveHistory = async () => {
     if (!sentence) return
-    await api.addHistory('sign_to_text', `${words.length} ta imo-ishora`, sentence, { words })
+    await api.addHistory('sign_to_text', `${combinedWords.length} ta so‘z`, sentence, { words: combinedWords })
     setSavedNotice(true)
     setTimeout(() => setSavedNotice(false), 1800)
   }
 
+  const wordSigns = allSigns.filter((s) => s.category !== 'harf')
+  const dactylSigns = allSigns.filter((s) => s.category === 'harf')
+
   const stateBadge = (
     <span
       className={`badge backdrop-blur ${
-        segState === 'active'
-          ? 'bg-emerald-500/90 text-white'
-          : 'bg-white/80 text-slate-900'
+        segState === 'active' ? 'bg-emerald-500/90 text-white' : 'bg-white/80 text-slate-900'
       }`}
     >
-      {segState === 'active' ? 'Imo-ishora aniqlanmoqda…' : 'Qo‘l harakati kutilmoqda'}
+      {segState === 'active'
+        ? mode === 'dactyl'
+          ? 'Harf aniqlanmoqda…'
+          : 'Imo-ishora aniqlanmoqda…'
+        : 'Qo‘l harakati kutilmoqda'}
     </span>
   )
 
@@ -157,16 +210,42 @@ export default function CameraTranslatePage() {
     <div className="container-page py-8 sm:py-10">
       <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <span className="badge bg-brand-50 text-brand-700">1-yo‘nalish · Real vaqt rejimi</span>
+          <span className="badge bg-brand-50 text-brand-700">
+            1-yo‘nalish · Real vaqt rejimi · {modelInfo?.num_signs || 119} ta o‘zbek ishorasi tayyor
+          </span>
           <h1 className="mt-2 section-title">Imo-ishoradan o‘zbek tiliga tarjima</h1>
           <p className="mt-1 text-ink-soft">
-            Kamerani yoqing va o‘zbek imo-ishora tilida harakat qiling. Har bir imo-ishoradan so‘ng qisqa pauza qiling yoki qo‘lni tushiring.
+            Kamerani yoqing va o‘zbek imo-ishora tilida so‘z/iboralar ko‘rsating yoki daktil alifbosida harflab yozing.
           </p>
         </div>
-        <Link to="/lugat" className="btn-secondary">
-          <PlusCircle className="h-5 w-5 text-brand-600" aria-hidden="true" />
-          Yangi imo-ishora qo‘shish
-        </Link>
+
+        {/* Tanib olish rejimi: So'zlar yoki Daktil alifbosi */}
+        <div className="flex rounded-2xl border border-slate-200 bg-white p-1.5 shadow-sm" role="tablist" aria-label="Tanib olish rejimi">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={mode === 'words'}
+            onClick={() => setMode('words')}
+            className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold transition ${
+              mode === 'words' ? 'bg-brand-600 text-white shadow-sm' : 'text-ink-soft hover:bg-slate-50'
+            }`}
+          >
+            <Hand className="h-4 w-4" aria-hidden="true" />
+            So‘z va iboralar ({wordSigns.length || 90})
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={mode === 'dactyl'}
+            onClick={() => setMode('dactyl')}
+            className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold transition ${
+              mode === 'dactyl' ? 'bg-accent-600 text-white shadow-sm' : 'text-ink-soft hover:bg-slate-50'
+            }`}
+          >
+            <Keyboard className="h-4 w-4" aria-hidden="true" />
+            Daktil — harflab ({dactylSigns.length || 29})
+          </button>
+        </div>
       </div>
 
       {modelInfo && !modelInfo.trained && (
@@ -174,16 +253,11 @@ export default function CameraTranslatePage() {
           <div className="flex items-start gap-3">
             <AlertTriangle className="mt-0.5 h-6 w-6 shrink-0 text-amber-600" aria-hidden="true" />
             <div>
-              <p className="font-bold">AI modeli hali o‘qitilmagan (lug‘atda namunalar yo‘q)</p>
-              <p className="text-sm">
-                Tizim xorijiy (ASL) imo-ishoralarni ishlatmaydi. Tanib olish ishlashi uchun avval «Lug‘at va o‘qitish»
-                bo‘limida kamida bir nechta o‘zbek imo-ishorasini kamera orqali yozib oling.
-              </p>
+              <p className="font-bold">Lug‘at bo‘sh — asosiy o‘zbek imo-ishoralari bazasini yuklang</p>
+              <p className="text-sm">«Lug‘at va o‘qitish» sahifasidan 119 ta tayyor o‘zbek imo-ishorasini bir bosishda tiklashingiz mumkin.</p>
             </div>
           </div>
-          <Link to="/lugat" className="btn-primary btn-sm shrink-0">
-            Lug‘atga o‘tish
-          </Link>
+          <Link to="/lugat" className="btn-primary btn-sm shrink-0">Lug‘atga o‘tish</Link>
         </div>
       )}
 
@@ -218,31 +292,37 @@ export default function CameraTranslatePage() {
                 <h2 id="tarjima-sarlavha" className="font-display text-xl font-bold">
                   Real vaqt tarjima oynasi
                 </h2>
-                <span className="text-xs font-semibold text-ink-muted">{words.length} ta so‘z</span>
+                <span className="badge bg-slate-100 text-ink-soft">
+                  {mode === 'dactyl' ? 'Daktil rejimi' : 'So‘z va iboralar'}
+                </span>
               </div>
 
-              {/* Asosiy tarjima matni */}
               <div
                 aria-live="polite"
-                className="mt-4 min-h-[150px] rounded-2xl border border-slate-200 bg-slate-50/70 p-5"
+                className="mt-4 min-h-[155px] rounded-2xl border border-slate-200 bg-slate-50/70 p-5"
               >
                 {sentence ? (
                   <p className="text-2xl font-bold leading-snug text-ink">{sentence}</p>
                 ) : (
                   <p className="text-base text-ink-muted">
                     {camActive
-                      ? 'Kamera oldida imo-ishora ko‘rsating — tarjima shu yerda avtomatik paydo bo‘ladi…'
+                      ? mode === 'dactyl'
+                        ? 'Qo‘lingizda o‘zbek daktil harflarini ko‘rsating (~0.4 soniya tutib turing)…'
+                        : 'Kamera oldida imo-ishora ko‘rsating (masalan: Salom, Assalomu alaykum, Yaxshi, Rahmat, Ha, Yo‘q, Men, Yordam)…'
                       : 'Boshlash uchun «Kamerani yoqish» tugmasini bosing.'}
                   </p>
+                )}
+
+                {spelling && (
+                  <div className="mt-3 inline-flex items-center gap-2 rounded-xl bg-accent-50 px-3 py-1.5 text-sm font-bold text-accent-800">
+                    Harflanmoqda: <span className="underline">{spelling}</span>
+                  </div>
                 )}
 
                 {words.length > 0 && (
                   <div className="mt-4 flex flex-wrap gap-2 border-t border-slate-200/80 pt-3">
                     {words.map((w, idx) => (
-                      <span
-                        key={`${w}-${idx}`}
-                        className="chip border-brand-200 bg-white text-ink"
-                      >
+                      <span key={`${w}-${idx}`} className="chip border-brand-200 bg-white text-ink">
                         {w}
                       </span>
                     ))}
@@ -250,30 +330,41 @@ export default function CameraTranslatePage() {
                 )}
               </div>
 
-              {/* Jonli holat / Noma'lum imo-ishora xabari */}
-              {liveHint && liveHint.status !== 'recognized' && (
-                <div
-                  role="status"
-                  className={`mt-4 rounded-2xl border p-4 text-sm ${
-                    liveHint.status === 'unknown'
-                      ? 'border-amber-300 bg-amber-50 text-amber-950'
-                      : 'border-slate-200 bg-slate-50 text-ink-soft'
-                  }`}
-                >
+              {/* Daktil rejimida bo'sh joy (so'zni tugatish) tugmasi */}
+              {mode === 'dactyl' && (
+                <div className="mt-3 flex gap-2">
+                  <button
+                    type="button"
+                    onClick={commitSpellingWord}
+                    disabled={!spelling}
+                    className="btn-accent btn-sm flex-1"
+                  >
+                    <Space className="h-4 w-4" /> So‘zni yakunlash (Bo‘sh joy)
+                  </button>
+                </div>
+              )}
+
+              {/* Jonli taxmin variantlari (bir bosishda tanlash imkoniyati bilan) */}
+              {liveHint?.candidates?.length > 0 && (
+                <div className="mt-3 flex flex-wrap items-center gap-1.5 text-xs">
+                  <span className="font-semibold text-ink-muted">Yaqin variantlar:</span>
+                  {liveHint.candidates.map((c) => (
+                    <button
+                      key={c.sign_id}
+                      type="button"
+                      onClick={() => appendRecognized(c.word)}
+                      className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 font-semibold text-ink hover:border-brand-400 hover:text-brand-700"
+                      title="Bosib matnga qo‘shish"
+                    >
+                      + {c.word}
+                    </button>
+                  ))}
+                </div>
+              )}
+
+              {liveHint && liveHint.status === 'unknown' && (
+                <div role="status" className="mt-3 rounded-2xl border border-amber-300 bg-amber-50 p-3.5 text-xs text-amber-950">
                   <p className="font-semibold">{liveHint.message}</p>
-                  {liveHint.status === 'unknown' && (
-                    <div className="mt-2 flex flex-wrap items-center gap-2">
-                      {liveHint.candidates?.length > 0 && (
-                        <span className="text-xs text-amber-800">
-                          Eng yaqin variantlar:{' '}
-                          {liveHint.candidates.map((c) => c.word).join(', ')}
-                        </span>
-                      )}
-                      <Link to="/lugat" className="ml-auto text-xs font-bold text-brand-700 underline">
-                        Ushbu imo-ishorani lug‘atga qo‘shish →
-                      </Link>
-                    </div>
-                  )}
                 </div>
               )}
 
@@ -298,29 +389,19 @@ export default function CameraTranslatePage() {
                     checked={autoSpeak}
                     onChange={(e) => setAutoSpeak(e.target.checked)}
                   />
-                  Har so‘zni darhol o‘qish
+                  Darhol ovoz chiqarish
                 </label>
               </div>
             </div>
 
             {/* Boshqaruv tugmalari */}
-            <div className="mt-6 space-y-2.5 border-t border-slate-100 pt-4">
+            <div className="mt-5 space-y-2.5 border-t border-slate-100 pt-4">
               <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-                <button
-                  type="button"
-                  onClick={handleSpeak}
-                  disabled={!sentence}
-                  className="btn-primary"
-                >
+                <button type="button" onClick={handleSpeak} disabled={!sentence} className="btn-primary">
                   {speaking ? <Square className="h-5 w-5" /> : <Volume2 className="h-5 w-5" />}
                   {speaking ? 'To‘xtatish' : 'Ovoz chiqarib o‘qish'}
                 </button>
-                <button
-                  type="button"
-                  onClick={handleCopy}
-                  disabled={!sentence}
-                  className="btn-secondary"
-                >
+                <button type="button" onClick={handleCopy} disabled={!sentence} className="btn-secondary">
                   {copied ? <Check className="h-5 w-5 text-accent-600" /> : <Copy className="h-5 w-5" />}
                   {copied ? 'Nusxalandi!' : 'Matnni nusxalash'}
                 </button>
@@ -329,11 +410,11 @@ export default function CameraTranslatePage() {
               <div className="flex flex-wrap gap-2">
                 <button
                   type="button"
-                  onClick={() => setWords((w) => w.slice(0, -1))}
-                  disabled={!words.length}
+                  onClick={handleBackspace}
+                  disabled={!words.length && !spelling}
                   className="btn-secondary btn-sm"
                 >
-                  <Delete className="h-4 w-4" /> Oxirgi so‘zni o‘chirish
+                  <Delete className="h-4 w-4" /> {spelling ? 'Harfni o‘chirish' : 'Oxirgi so‘zni o‘chirish'}
                 </button>
                 <button
                   type="button"
@@ -342,7 +423,7 @@ export default function CameraTranslatePage() {
                   className="btn-secondary btn-sm"
                 >
                   <BookmarkPlus className="h-4 w-4" />
-                  {savedNotice ? 'Tarixga saqlandi!' : 'Tarixga saqlash'}
+                  {savedNotice ? 'Saqlandi!' : 'Tarixga saqlash'}
                 </button>
                 <button
                   type="button"
@@ -355,7 +436,7 @@ export default function CameraTranslatePage() {
                 <button
                   type="button"
                   onClick={handleClear}
-                  disabled={!words.length && !liveHint}
+                  disabled={!words.length && !spelling && !liveHint}
                   className="btn-ghost btn-sm ml-auto text-red-600 hover:bg-red-50"
                 >
                   <Trash2 className="h-4 w-4" /> Tozalash
@@ -363,20 +444,54 @@ export default function CameraTranslatePage() {
               </div>
             </div>
           </section>
-
-          <div className="card bg-slate-50/80 p-5 text-sm text-ink-soft">
-            <p className="flex items-center gap-2 font-bold text-ink">
-              <Sparkles className="h-4 w-4 text-brand-600" aria-hidden="true" />
-              Yuqori aniqlik uchun maslahatlar
-            </p>
-            <ul className="mt-2 list-disc space-y-1 pl-5">
-              <li>Yorug‘lik yuzingiz va qo‘llaringizga old tomondan tushsin.</li>
-              <li>Yelkalar, bosh va ikkala qo‘l kamera kadrida to‘liq ko‘rinsin.</li>
-              <li>Har bir imo-ishoradan keyin yarim soniya to‘xtang yoki qo‘lni tushiring.</li>
-            </ul>
-          </div>
         </div>
       </div>
+
+      {/* O'qitilgan o'zbek imo-ishoralari ma'lumotnomasi */}
+      <section className="card mt-6 p-5">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2">
+            <Sparkles className="h-5 w-5 text-brand-600" aria-hidden="true" />
+            <h2 className="font-display text-base font-bold text-ink">
+              Modelga yuklangan tayyor o‘zbek imo-ishoralari ({allSigns.length} ta: {wordSigns.length} ta so‘z/ibora + {dactylSigns.length} ta daktil harfi)
+            </h2>
+          </div>
+          <div className="flex items-center gap-2">
+            <Link to="/lugat" className="btn-secondary btn-sm">
+              <PlusCircle className="h-4 w-4 text-brand-600" /> Yangi ishora qo‘shish
+            </Link>
+            <button type="button" onClick={() => setShowGuide((v) => !v)} className="btn-secondary btn-sm">
+              {showGuide ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
+              {showGuide ? 'Yashirish' : 'Ro‘yxatni ko‘rish'}
+            </button>
+          </div>
+        </div>
+
+        {showGuide && (
+          <div className="mt-4 space-y-3 border-t border-slate-100 pt-4 text-sm">
+            <div>
+              <p className="font-bold text-ink-soft">So‘zlar, iboralar, savollar va sonlar ({wordSigns.length} ta):</p>
+              <div className="mt-2 flex flex-wrap gap-1.5">
+                {wordSigns.map((s) => (
+                  <span key={s.id} className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-ink" title={s.description}>
+                    {s.word}
+                  </span>
+                ))}
+              </div>
+            </div>
+            <div>
+              <p className="font-bold text-ink-soft">O‘zbek daktil alifbosi ({dactylSigns.length} ta harf):</p>
+              <div className="mt-2 flex flex-wrap gap-1.5">
+                {dactylSigns.map((s) => (
+                  <span key={s.id} className="rounded-lg border border-accent-200 bg-accent-50 px-2.5 py-1 text-xs font-bold text-accent-900">
+                    {s.word}
+                  </span>
+                ))}
+              </div>
+            </div>
+          </div>
+        )}
+      </section>
     </div>
   )
 }
