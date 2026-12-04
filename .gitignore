@@ -1,5 +1,6 @@
 # Lokal asboblar va muhitlar
 .tools/
+push-to-github.bat
 .venv/
 venv/
 env/
