@@ -80,4 +80,30 @@ describe('3D Avatar Skeleton va TimelinePlayer', () => {
     expect(f.pose.length).toBe(9)
     expect(f.rh.length).toBe(21)
   })
+
+  it('prepareClip ikki qo‘lli ustma-ust kadrlarda qo‘llarning yopishib ketishini va gavdaga kirishini bartaraf etadi', () => {
+    const raw = Array.from({ length: 12 }, (_, i) => ({
+      t: i * 33,
+      pose: fakePose(),
+      lh: fakeHand(0.66, 0.52),
+      rh: fakeHand(0.66, 0.52), // bir xil 2D nuqtada (z=0)
+      face: null,
+      head: null,
+    }))
+    const clip = prepareClip(raw, 30)
+    for (const fr of clip.frames) {
+      // Gavdadan oldinda turishi kerak
+      expect(fr.rh[0][2]).toBeGreaterThanOrEqual(0.16)
+      expect(fr.lh[0][2]).toBeGreaterThanOrEqual(0.15)
+      // Ikki qo'l bo'g'imlari ustma-ust tushib qolmasligi kerak
+      let minDist = Infinity
+      for (const a of fr.lh) {
+        for (const b of fr.rh) {
+          const d = Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2])
+          if (d < minDist) minDist = d
+        }
+      }
+      expect(minDist).toBeGreaterThanOrEqual(0.025)
+    }
+  })
 })
