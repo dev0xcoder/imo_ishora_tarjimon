@@ -60,8 +60,11 @@ imo-ishora-tarjimon/
 
 ## 2. Ishga tushirish bo‘yicha ko‘rsatma
 
-### Tezkor ishga tushirish (Windows)
-`start-windows.bat` faylini ikki marta bosing — ham Backend (`http://127.0.0.1:8000`), ham Frontend (`http://localhost:5173`) avtomatik ochiladi.
+### Tezkor ishga tushirish (Windows — faqat bitta oyna, to‘liq avtomatik)
+`start-windows.bat` faylini ikki marta bosing (yoki `python run.py` buyrug‘ini bering):
+1. Kompyuterda Python yoki Node.js o‘rnatilmagan bo‘lsa ham ularni avtomatik topadi yoki yuklab oladi;
+2. `backend/.venv` yaratib barcha Python paketlarini (`fastapi`, `uvicorn`, `numpy`, `edge-tts`), `frontend/node_modules` va MediaPipe WASM/AI modellarini avtomatik o‘rnatadi (keyingi safar o‘rnatilganini tekshirib 2 soniyada ochiladi);
+3. **Faqat bitta terminal oynasi** ichida ham Backend (`http://127.0.0.1:8000`), ham Frontend (`http://localhost:5173`) serverlarini birga ishga tushirib, brauzerni avtomatik ochadi. Oynani yopganingizda (`X` yoki `Ctrl+C`) ikkala server ham toza to‘xtaydi.
 
 ### Qo‘lda ishga tushirish
 

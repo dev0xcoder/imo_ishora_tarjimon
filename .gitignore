@@ -2,6 +2,9 @@
 .tools/
 push-to-github.bat
 .venv/
+backend/.venv/
+.deps_stamp
+backend/.deps_stamp
 venv/
 env/
 .env
