@@ -172,7 +172,7 @@ export default function DictionaryPage() {
     setTab('preview')
     try {
       const anim = await api.signAnimation(signId)
-      const prep = prepareClip(anim.frames, anim.fps)
+      const prep = prepareClip(anim.frames, anim.fps, anim.word)
       player.load(buildTimeline([{ word: anim.word, frames: prep.frames }]), true)
     } catch (err) {
       notify('err', err.message)

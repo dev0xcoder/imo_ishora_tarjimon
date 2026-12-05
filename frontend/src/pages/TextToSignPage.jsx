@@ -40,7 +40,7 @@ export default function TextToSignPage() {
   const fetchPreparedClip = async (signId) => {
     if (clipCache.current.has(signId)) return clipCache.current.get(signId)
     const raw = await api.signAnimation(signId)
-    const prepared = prepareClip(raw.frames, raw.fps)
+    const prepared = prepareClip(raw.frames, raw.fps, raw.word)
     const entry = { ...prepared, word: raw.word, verified: raw.verified }
     clipCache.current.set(signId, entry)
     return entry

@@ -1,31 +1,40 @@
-import { Eye, Hand, Rotate3d } from 'lucide-react'
+import { Eye, Hand, Loader2, Rotate3d } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { AvatarScene } from '../avatar/AvatarScene'
 
 const VIEW_MODES = [
   { id: 'front', label: 'Oldidan', Icon: Eye, title: 'To‘g‘ridan ko‘rinish' },
-  { id: 'angle', label: '3/4 burchak', Icon: Rotate3d, title: 'Yonbosh 3D burchak — chuqurlikni aniq ko‘rish uchun' },
-  { id: 'hands', label: 'Qo‘llar yaqin', Icon: Hand, title: 'Qo‘l va barmoqlarni yaqinlashtirib ko‘rish' },
+  { id: 'angle', label: '3/4 burchak', Icon: Rotate3d, title: 'Yonbosh 3D burchak — ikki qo‘l chuqurligini ko‘rish uchun' },
+  { id: 'hands', label: 'Qo‘llar yaqin', Icon: Hand, title: 'Qo‘l, kaft va barmoqlarni yaqinlashtirib ko‘rish' },
 ]
 
 /**
- * Three.js 3D inson avatari komponenti.
- * `player` (TimelinePlayer) berilsa vaqt chizig'ini o'ynaydi, sichqoncha bilan 3D aylantirish va zoom mavjud.
+ * Realistik 3D imo-ishora tarjimoni avatari komponenti (Three.js + GLB).
+ * `player` (TimelinePlayer) berilsa vaqt chizig'ini ravon ijro etadi; sichqoncha bilan 360° aylantirish va zoom mavjud.
  */
 export default function AvatarCanvas({ player, overlayText = '', className = '' }) {
   const hostRef = useRef(null)
   const sceneRef = useRef(null)
   const [viewMode, setViewMode] = useState('front')
+  const [modelReady, setModelReady] = useState(false)
+  const [loadError, setLoadError] = useState(false)
 
   useEffect(() => {
     const host = hostRef.current
     if (!host) return undefined
+    setModelReady(false)
+    setLoadError(false)
+
     let scene
     try {
-      scene = new AvatarScene(host)
+      scene = new AvatarScene(host, {
+        onReady: () => setModelReady(true),
+        onError: () => setLoadError(true),
+      })
       sceneRef.current = scene
     } catch (e) {
       console.error('WebGL xatosi:', e)
+      setLoadError(true)
       return undefined
     }
     let raf = 0
@@ -58,9 +67,22 @@ export default function AvatarCanvas({ player, overlayText = '', className = '' 
     <div className={`relative aspect-[4/3] w-full overflow-hidden rounded-3xl bg-slate-950 ${className}`}>
       <div ref={hostRef} className="h-full w-full" role="img" aria-label="3D imo-ishora avatari oynasi" />
 
+      {!modelReady && !loadError && (
+        <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-2 bg-slate-950/75 text-slate-200 backdrop-blur-sm">
+          <Loader2 className="h-7 w-7 animate-spin text-sky-400" aria-hidden="true" />
+          <span className="text-xs font-semibold tracking-wide">3D avatar yuklanmoqda…</span>
+        </div>
+      )}
+
+      {loadError && (
+        <div className="absolute inset-0 flex items-center justify-center bg-slate-950/85 p-6 text-center text-sm font-medium text-red-200">
+          3D avatarni yuklab bo‘lmadi. Sahifani yangilab qayta urinib ko‘ring.
+        </div>
+      )}
+
       {/* Kamera rakursini tanlash paneli */}
       <div
-        className=" absolute left-3 top-3 flex flex-wrap items-center gap-1 rounded-2xl border border-white/15 bg-slate-900/75 p-1 shadow-lg backdrop-blur-md"
+        className="absolute left-3 top-3 flex flex-wrap items-center gap-1 rounded-2xl border border-white/15 bg-slate-900/75 p-1 shadow-lg backdrop-blur-md"
         role="group"
         aria-label="3D kamera rakursi"
       >

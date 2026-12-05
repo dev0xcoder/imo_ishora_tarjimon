@@ -106,4 +106,28 @@ describe('3D Avatar Skeleton va TimelinePlayer', () => {
       expect(minDist).toBeGreaterThanOrEqual(0.025)
     }
   })
+
+  it('prepareClip anatomik qo‘l rigi (palmDir, palmNormal, barmoq bukilishi) va Yaxshi bosh barmog‘ini to‘g‘ri yo‘naltiradi', () => {
+    const raw = Array.from({ length: 12 }, (_, i) => ({
+      t: i * 33,
+      pose: fakePose(),
+      lh: null,
+      rh: fakeHand(0.52, 0.45),
+      face: null,
+      head: null,
+    }))
+    const clip = prepareClip(raw, 30, 'Yaxshi')
+    const mid = clip.frames[Math.floor(clip.frames.length / 2)]
+    const { palmDir, palmNormal, fingers } = mid.rhRig
+    // Orthonormal kaft bazisi
+    expect(Math.hypot(...palmDir)).toBeCloseTo(1, 3)
+    expect(Math.hypot(...palmNormal)).toBeCloseTo(1, 3)
+    const dp = palmDir[0] * palmNormal[0] + palmDir[1] * palmNormal[1] + palmDir[2] * palmNormal[2]
+    expect(Math.abs(dp)).toBeLessThan(0.01)
+    // O'ng qo'l bosh barmoq yo'nalishi (palmDir x palmNormal) yuqoriga (+Y) qaragan bo'lishi kerak
+    const thumbY = palmDir[2] * palmNormal[0] - palmDir[0] * palmNormal[2]
+    expect(thumbY).toBeGreaterThan(0.85)
+    expect(fingers.thumb.curl).toBeLessThan(0.15)
+    expect(fingers.index.curl).toBeGreaterThan(0.85)
+  })
 })
