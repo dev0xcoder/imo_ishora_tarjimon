@@ -1,0 +1,35 @@
+.git
+.gitignore
+.tools
+.venv
+backend/.venv
+backend/.deps_stamp
+**/__pycache__
+**/*.py[cod]
+.pytest_cache
+.env
+.env.*
+
+# Lokal baza va modellar (konteyner ishga tushganda seed_data orqali avtomatik yaratiladi)
+backend/data/*.db
+backend/data/*.db-*
+backend/models/*.npz
+backend/models/*.json
+backend/models/*.pt
+
+# Frontend build va keshlar (Docker bosqichida yangidan yig'iladi)
+frontend/node_modules
+frontend/dist
+frontend/public/mediapipe
+
+# Taqdimot va boshqa keraksiz fayllar (hostingga chiqmaydi)
+*Taqdimot*.html
+*taqdimot*.html
+ml/
+README.md
+run.py
+start-windows.bat
+push-to-github.bat
+*.log
+.DS_Store
+Thumbs.db

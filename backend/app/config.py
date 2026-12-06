@@ -5,18 +5,34 @@ import os
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent
-DATA_DIR = Path(os.getenv("IMO_DATA_DIR", BASE_DIR / "data"))
-MODEL_DIR = Path(os.getenv("IMO_MODEL_DIR", BASE_DIR / "models"))
+_vol = os.getenv("RAILWAY_VOLUME_MOUNT_PATH", "").strip()
+_default_data = Path(_vol) / "data" if _vol else BASE_DIR / "data"
+_default_model = Path(_vol) / "models" if _vol else BASE_DIR / "models"
+
+DATA_DIR = Path(os.getenv("IMO_DATA_DIR", _default_data))
+MODEL_DIR = Path(os.getenv("IMO_MODEL_DIR", _default_model))
 DB_PATH = Path(os.getenv("IMO_DB_PATH", DATA_DIR / "imo_ishora.db"))
+
+# Yig'ilgan frontend (All-in-One production deploy uchun, masalan Railway Docker)
+_static_env = os.getenv("IMO_STATIC_DIR", "").strip()
+STATIC_DIR = Path(_static_env).resolve() if _static_env else None
 
 DATA_DIR.mkdir(parents=True, exist_ok=True)
 MODEL_DIR.mkdir(parents=True, exist_ok=True)
 
 # Frontend manzillari (CORS)
-CORS_ORIGINS = os.getenv(
-    "IMO_CORS_ORIGINS",
-    "http://localhost:5173,http://127.0.0.1:5173,http://localhost:4173,http://127.0.0.1:4173",
-).split(",")
+_cors_list = [
+    origin.strip()
+    for origin in os.getenv(
+        "IMO_CORS_ORIGINS",
+        "http://localhost:5173,http://127.0.0.1:5173,http://localhost:4173,http://127.0.0.1:4173",
+    ).split(",")
+    if origin.strip()
+]
+_railway_domain = os.getenv("RAILWAY_PUBLIC_DOMAIN", "").strip()
+if _railway_domain:
+    _cors_list.append(f"https://{_railway_domain}")
+CORS_ORIGINS = _cors_list
 
 # Tanib olish modeli: "knn" (standart, kam ma'lumot bilan ishlaydi) yoki "torch" (ml/ papkasida o'qitilgan GRU)
 RECOGNIZER = os.getenv("IMO_RECOGNIZER", "knn")

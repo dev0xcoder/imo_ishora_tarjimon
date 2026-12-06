@@ -29,3 +29,7 @@ frontend/public/mediapipe/
 .DS_Store
 Thumbs.db
 *.log
+
+# Taqdimot fayllari (faqat lokal kompyuterda qoladi, hostingga chiqmaydi)
+*Taqdimot*.html
+*taqdimot*.html
