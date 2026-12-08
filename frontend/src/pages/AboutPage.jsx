@@ -36,41 +36,41 @@ const FEATURES = [
 
 export default function AboutPage() {
   return (
-    <div className="container-page py-10 sm:py-14">
+    <div className="container-page py-7 sm:py-12 lg:py-14">
       <div className="mx-auto max-w-3xl text-center">
         <span className="badge bg-brand-50 text-brand-700">Biz haqimizda</span>
-        <h1 className="mt-3 font-display text-3xl font-extrabold tracking-tight text-ink sm:text-5xl">
+        <h1 className="mt-3 font-display text-2xl font-extrabold leading-tight tracking-tight text-ink sm:text-4xl lg:text-5xl">
           Har bir inson o‘z ona tilida tushunilishga haqli
         </h1>
-        <p className="mt-5 text-lg leading-relaxed text-ink-soft">
+        <p className="mt-4 text-base leading-relaxed text-ink-soft sm:mt-5 sm:text-lg">
           Ushbu loyiha O‘zbekistondagi kar va zaif eshituvchi insonlar hamda imo-ishora tilini bilmaydigan insonlar
           o‘rtasidagi til to‘sig‘ini sun’iy intellekt yordamida bartaraf etish uchun ishlab chiqildi.
         </p>
       </div>
 
-      <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="mt-8 grid gap-4 sm:mt-12 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
         {FEATURES.map(({ icon: Icon, title, desc }) => (
-          <div key={title} className="card p-6">
-            <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-50 text-brand-600">
-              <Icon className="h-6 w-6" aria-hidden="true" />
+          <div key={title} className="card p-5 sm:p-6">
+            <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-brand-50 text-brand-600 sm:h-12 sm:w-12">
+              <Icon className="h-5 w-5 sm:h-6 sm:w-6" aria-hidden="true" />
             </span>
-            <h2 className="mt-4 font-display text-xl font-bold text-ink">{title}</h2>
+            <h2 className="mt-4 font-display text-lg font-bold text-ink sm:text-xl">{title}</h2>
             <p className="mt-2 text-sm leading-relaxed text-ink-soft">{desc}</p>
           </div>
         ))}
       </div>
 
-      <section className="card mt-12 p-8 sm:p-10">
-        <div className="grid gap-8 lg:grid-cols-12 lg:items-center">
+      <section className="card mt-8 p-5 sm:mt-12 sm:p-8 lg:p-10">
+        <div className="grid gap-6 sm:gap-8 lg:grid-cols-12 lg:items-center">
           <div className="lg:col-span-8">
             <div className="flex items-center gap-2 text-sm font-bold text-accent-700">
               <Users className="h-5 w-5" aria-hidden="true" />
               Qanday yordam beradi?
             </div>
-            <h2 className="mt-2 font-display text-2xl font-bold text-ink sm:text-3xl">
+            <h2 className="mt-2 font-display text-xl font-bold text-ink sm:text-2xl lg:text-3xl">
               Kundalik hayotda ikki tomonlama muloqot
             </h2>
-            <div className="mt-4 space-y-3 text-base leading-relaxed text-ink-soft">
+            <div className="mt-3.5 space-y-3 text-sm leading-relaxed text-ink-soft sm:mt-4 sm:text-base">
               <p>
                 <strong>Kar va gapira olmaydigan foydalanuvchi uchun:</strong> telefon yoki kompyuter kamerasini yoqib,
                 o‘zbek imo-ishora tilida fikrini bildiradi — tizim uni real vaqtda o‘zbekcha matnga aylantiradi va
@@ -82,7 +82,7 @@ export default function AboutPage() {
               </p>
             </div>
           </div>
-          <div className="flex flex-col gap-3 lg:col-span-4">
+          <div className="flex flex-col gap-2.5 sm:gap-3 lg:col-span-4">
             <Link to="/kamera" className="btn-primary w-full">
               Imo-ishoradan tarjimani sinash
             </Link>

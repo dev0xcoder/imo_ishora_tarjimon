@@ -115,11 +115,18 @@ export class AvatarScene {
   _applyCameraImmediate() {
     const c = this._camCur
     const cosP = Math.cos(c.pitch)
-    const x = c.target[0] + Math.sin(c.yaw) * cosP * c.distance
-    const y = c.target[1] + Math.sin(c.pitch) * c.distance
-    const z = c.target[2] + Math.cos(c.yaw) * cosP * c.distance
+    // Tor (telefon/kvadrat) ekranlarda bosh ustidagi panel va ikkala qo'l uchun yetarli bo'sh joy qoldirish
+    const aspect = this.camera.aspect || 1.333
+    const isNarrow = aspect < 1.25
+    const aspectBoost = isNarrow ? Math.min(1.3, 1.26 / Math.max(aspect, 0.78)) : 1
+    const yOffset = isNarrow ? 0.035 : 0
+    const dist = c.distance * aspectBoost
+    const targetY = c.target[1] + yOffset
+    const x = c.target[0] + Math.sin(c.yaw) * cosP * dist
+    const y = targetY + Math.sin(c.pitch) * dist
+    const z = c.target[2] + Math.cos(c.yaw) * cosP * dist
     this.camera.position.set(x, y, z)
-    this.camera.lookAt(c.target[0], c.target[1], c.target[2])
+    this.camera.lookAt(c.target[0], targetY, c.target[2])
     if (Math.abs(this.camera.fov - c.fov) > 0.01) {
       this.camera.fov = c.fov
       this.camera.updateProjectionMatrix()
@@ -140,15 +147,21 @@ export class AvatarScene {
 
   _setupControls() {
     const el = this.renderer.domElement
-    let dragging = false
-    let lastX = 0
-    let lastY = 0
+    const pointers = new Map()
+    let lastPinchDist = 0
+
+    const pinchDistance = () => {
+      const pts = Array.from(pointers.values())
+      if (pts.length < 2) return 0
+      return Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y)
+    }
 
     this._onPointerDown = (e) => {
-      if (e.button !== undefined && e.button !== 0) return
-      dragging = true
-      lastX = e.clientX
-      lastY = e.clientY
+      if (e.pointerType === 'mouse' && e.button !== 0) return
+      pointers.set(e.pointerId, { x: e.clientX, y: e.clientY })
+      if (pointers.size === 2) {
+        lastPinchDist = pinchDistance()
+      }
       el.style.cursor = 'grabbing'
       try {
         el.setPointerCapture(e.pointerId)
@@ -158,19 +171,33 @@ export class AvatarScene {
     }
 
     this._onPointerMove = (e) => {
-      if (!dragging) return
-      const dx = e.clientX - lastX
-      const dy = e.clientY - lastY
-      lastX = e.clientX
-      lastY = e.clientY
+      const prev = pointers.get(e.pointerId)
+      if (!prev) return
+      const dx = e.clientX - prev.x
+      const dy = e.clientY - prev.y
+      prev.x = e.clientX
+      prev.y = e.clientY
+
+      if (pointers.size >= 2) {
+        // Telefon va planshetlarda ikki barmoq bilan yaqinlashtirish (pinch-to-zoom)
+        const d = pinchDistance()
+        if (lastPinchDist > 0 && d > 0) {
+          const delta = (lastPinchDist - d) * 0.0045
+          this._camGoal.distance = THREE.MathUtils.clamp(this._camGoal.distance + delta, 0.92, 2.55)
+        }
+        lastPinchDist = d
+        return
+      }
+
       this._camGoal.yaw = THREE.MathUtils.clamp(this._camGoal.yaw - dx * 0.0065, -1.25, 1.25)
       this._camGoal.pitch = THREE.MathUtils.clamp(this._camGoal.pitch + dy * 0.005, -0.28, 0.52)
     }
 
     this._onPointerUp = (e) => {
-      if (!dragging) return
-      dragging = false
-      el.style.cursor = 'grab'
+      if (!pointers.has(e.pointerId)) return
+      pointers.delete(e.pointerId)
+      if (pointers.size < 2) lastPinchDist = 0
+      if (pointers.size === 0) el.style.cursor = 'grab'
       try {
         el.releasePointerCapture(e.pointerId)
       } catch {

@@ -101,7 +101,7 @@ export default function CameraStage({ onFrame, onActiveChange, overlay, statusBa
 
   return (
     <div className={`card overflow-hidden ${className}`}>
-      <div className="relative aspect-[4/3] w-full bg-slate-900">
+      <div className="relative aspect-[4/4.6] min-h-[290px] w-full bg-slate-900 sm:aspect-[4/3]">
         <video
           ref={cam.videoRef}
           className={`absolute inset-0 h-full w-full object-cover ${mirrored ? 'mirror' : ''}`}
@@ -116,34 +116,34 @@ export default function CameraStage({ onFrame, onActiveChange, overlay, statusBa
         />
 
         {cam.status !== 'on' && (
-          <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 bg-gradient-to-br from-slate-900 via-slate-800 to-brand-950 p-6 text-center text-white">
-            <div className="flex h-20 w-20 items-center justify-center rounded-3xl bg-white/10 ring-1 ring-white/20">
-              {cam.status === 'requesting' ? <Loader2 className="h-9 w-9 animate-spin" /> : <Video className="h-9 w-9" />}
+          <div className="absolute inset-0 flex flex-col items-center justify-center gap-3.5 bg-gradient-to-br from-slate-900 via-slate-800 to-brand-950 p-5 text-center text-white sm:gap-4 sm:p-6">
+            <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-white/10 ring-1 ring-white/20 sm:h-20 sm:w-20 sm:rounded-3xl">
+              {cam.status === 'requesting' ? <Loader2 className="h-7 w-7 animate-spin sm:h-9 sm:w-9" /> : <Video className="h-7 w-7 sm:h-9 sm:w-9" />}
             </div>
             {cam.status === 'error' ? (
-              <p role="alert" className="max-w-sm text-base text-red-200">{cam.error}</p>
+              <p role="alert" className="max-w-sm text-sm text-red-200 sm:text-base">{cam.error}</p>
             ) : (
-              <p className="max-w-sm text-base text-slate-200">
+              <p className="max-w-sm text-sm leading-relaxed text-slate-200 sm:text-base">
                 {cam.status === 'requesting'
                   ? 'Kameraga ruxsat so‘ralmoqda…'
                   : 'Kamera oldida o‘tiring: qo‘llaringiz, yuzingiz va yelkalaringiz kadrda ko‘rinib tursin.'}
               </p>
             )}
-            <button type="button" className="btn-primary btn-lg" onClick={handleStart} disabled={cam.status === 'requesting'}>
-              <Camera className="h-6 w-6" aria-hidden="true" /> {cam.status === 'error' ? 'Qayta urinish' : autoLabel}
+            <button type="button" className="btn-primary btn-lg w-full max-w-xs sm:w-auto" onClick={handleStart} disabled={cam.status === 'requesting'}>
+              <Camera className="h-5 w-5 sm:h-6 sm:w-6" aria-hidden="true" /> {cam.status === 'error' ? 'Qayta urinish' : autoLabel}
             </button>
           </div>
         )}
 
         {cam.status === 'on' && detState === 'loading' && (
-          <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-slate-900/70 text-white" role="status">
-            <Loader2 className="h-10 w-10 animate-spin" aria-hidden="true" />
-            <p className="text-base font-medium">{detMsg || 'AI modellari yuklanmoqda…'}</p>
+          <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-slate-900/70 p-4 text-center text-white" role="status">
+            <Loader2 className="h-9 w-9 animate-spin sm:h-10 sm:w-10" aria-hidden="true" />
+            <p className="text-sm font-medium sm:text-base">{detMsg || 'AI modellari yuklanmoqda…'}</p>
           </div>
         )}
         {cam.status === 'on' && detState === 'error' && (
-          <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-slate-900/80 p-6 text-center text-white" role="alert">
-            <p>{detMsg}</p>
+          <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-slate-900/80 p-5 text-center text-white sm:p-6" role="alert">
+            <p className="text-sm sm:text-base">{detMsg}</p>
             <button type="button" className="btn-secondary" onClick={() => window.location.reload()}>
               <RefreshCcw className="h-5 w-5" /> Sahifani yangilash
             </button>
@@ -152,7 +152,7 @@ export default function CameraStage({ onFrame, onActiveChange, overlay, statusBa
 
         {active && (
           <>
-            <div className="absolute left-3 top-3 flex flex-wrap items-center gap-2">
+            <div className="absolute left-2.5 right-2.5 top-2.5 flex flex-wrap items-center gap-1.5 sm:left-3 sm:right-auto sm:top-3 sm:gap-2">
               <span className="badge bg-black/55 text-white backdrop-blur">
                 <span className="h-2 w-2 rounded-full bg-red-500 animate-pulse" aria-hidden="true" /> Jonli · {fps} FPS
               </span>
@@ -165,25 +165,25 @@ export default function CameraStage({ onFrame, onActiveChange, overlay, statusBa
 
       <div className="flex flex-wrap items-center gap-2 border-t border-slate-100 p-3">
         {cam.status === 'on' ? (
-          <button type="button" className="btn-danger" onClick={cam.stop}>
-            <CameraOff className="h-5 w-5" aria-hidden="true" /> Kamerani o‘chirish
+          <button type="button" className="btn-danger flex-1 sm:flex-none" onClick={cam.stop}>
+            <CameraOff className="h-5 w-5 shrink-0" aria-hidden="true" /> Kamerani o‘chirish
           </button>
         ) : (
-          <button type="button" className="btn-primary" onClick={handleStart} disabled={cam.status === 'requesting'}>
-            <Camera className="h-5 w-5" aria-hidden="true" /> {autoLabel}
+          <button type="button" className="btn-primary flex-1 sm:flex-none" onClick={handleStart} disabled={cam.status === 'requesting'}>
+            <Camera className="h-5 w-5 shrink-0" aria-hidden="true" /> {autoLabel}
           </button>
         )}
         <button
           type="button"
-          className="btn-secondary"
+          className="btn-secondary flex-1 sm:flex-none"
           onClick={cam.switchCamera}
           disabled={cam.status !== 'on'}
           title="Old / orqa kamerani almashtirish"
         >
-          <SwitchCamera className="h-5 w-5" aria-hidden="true" />
+          <SwitchCamera className="h-5 w-5 shrink-0" aria-hidden="true" />
           <span>{cam.facing === 'user' ? 'Orqa kamera' : 'Old kamera'}</span>
         </button>
-        <label className="ml-auto inline-flex cursor-pointer items-center gap-2 text-sm font-medium text-ink-soft">
+        <label className="inline-flex w-full cursor-pointer items-center justify-center gap-2 pt-1 text-sm font-medium text-ink-soft sm:ml-auto sm:w-auto sm:justify-start sm:pt-0">
           <input
             type="checkbox"
             className="h-5 w-5 rounded accent-brand-600"

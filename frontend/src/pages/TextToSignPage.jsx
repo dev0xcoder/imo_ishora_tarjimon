@@ -26,6 +26,7 @@ export default function TextToSignPage() {
   const player = useMemo(() => new TimelinePlayer(), [])
   const [pState, setPState] = useState(() => player.state())
   const clipCache = useRef(new Map())
+  const avatarSectionRef = useRef(null)
   // Har bir ketma-ketlik qadami (token/harf) uchun yorliq
   const [stepLabels, setStepLabels] = useState([])
 
@@ -87,6 +88,11 @@ export default function TextToSignPage() {
       if (clips.length > 0) {
         const tl = buildTimeline(clips)
         player.load(tl, true)
+        if (window.innerWidth < 1024) {
+          requestAnimationFrame(() => {
+            avatarSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
+          })
+        }
       } else {
         player.unload()
       }
@@ -101,39 +107,39 @@ export default function TextToSignPage() {
   const unknownItems = result?.items?.filter((x) => x.type === 'unknown') || []
 
   return (
-    <div className="container-page py-8 sm:py-10">
-      <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+    <div className="container-page py-5 sm:py-8 lg:py-10">
+      <div className="mb-5 flex flex-col gap-3 sm:mb-6 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between sm:gap-4">
         <div>
           <span className="badge bg-accent-50 text-accent-700">2-yo‘nalish · 3D Avatar</span>
           <h1 className="mt-2 section-title">O‘zbek tilidan imo-ishoraga tarjima</h1>
-          <p className="mt-1 text-ink-soft">
+          <p className="mt-1 text-sm text-ink-soft sm:text-base">
             O‘zbek tilida gap kiriting — tizim uni o‘zbek imo-ishora tiliga o‘girib, 3D avatar orqali ko‘rsatib beradi.
           </p>
         </div>
-        <Link to="/lugat" className="btn-secondary">
+        <Link to="/lugat" className="btn-secondary w-full sm:w-auto">
           <BookOpen className="h-5 w-5 text-accent-600" aria-hidden="true" />
           Lug‘atni boyitish
         </Link>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-12">
+      <div className="grid gap-5 sm:gap-6 lg:grid-cols-12">
         {/* Chap ustun: Matn kiritish va tahlil */}
         <div className="flex flex-col gap-5 lg:col-span-5">
-          <form onSubmit={handleTranslate} className="card p-6">
-            <label htmlFor="uzbek-matn" className="label text-base">
+          <form onSubmit={handleTranslate} className="card p-4 sm:p-6">
+            <label htmlFor="uzbek-matn" className="label text-sm sm:text-base">
               O‘zbek tilida matn kiriting
             </label>
             <textarea
               id="uzbek-matn"
-              rows={4}
+              rows={3}
               value={text}
               onChange={(e) => setText(e.target.value)}
               placeholder="Masalan: Assalomu alaykum, yaxshimisiz?"
-              className="input resize-y text-lg"
+              className="input min-h-[96px] resize-y text-base sm:min-h-[124px] sm:text-lg"
             />
 
             <div className="mt-3 flex flex-wrap items-center gap-1.5">
-              <span className="text-xs font-semibold text-ink-muted">Namuna gaplar:</span>
+              <span className="w-full text-xs font-semibold text-ink-muted sm:w-auto">Namuna gaplar:</span>
               {EXAMPLES.map((ex) => (
                 <button
                   key={ex}
@@ -142,14 +148,14 @@ export default function TextToSignPage() {
                     setText(ex)
                     handleTranslate(null, ex)
                   }}
-                  className="rounded-xl bg-slate-100 px-2.5 py-1 text-xs font-medium text-ink-soft transition hover:bg-brand-50 hover:text-brand-700"
+                  className="rounded-xl bg-slate-100 px-3 py-1.5 text-xs font-medium text-ink-soft transition hover:bg-brand-50 hover:text-brand-700"
                 >
                   {ex}
                 </button>
               ))}
             </div>
 
-            <div className="mt-5 flex flex-wrap gap-2.5">
+            <div className="mt-4 flex gap-2.5 sm:mt-5">
               <button type="submit" disabled={!text.trim() || loading} className="btn-primary flex-1">
                 {loading ? <Loader2 className="h-5 w-5 animate-spin" /> : <Sparkles className="h-5 w-5" />}
                 Tarjima qilish
@@ -158,7 +164,7 @@ export default function TextToSignPage() {
                 type="button"
                 disabled={!text.trim()}
                 onClick={() => speak(text)}
-                className="btn-secondary"
+                className="btn-secondary shrink-0"
                 title="Matnni ovoz chiqarib o‘qish"
               >
                 <Volume2 className="h-5 w-5" /> Ovoz
@@ -174,9 +180,9 @@ export default function TextToSignPage() {
 
           {/* Gap tahlili natijasi */}
           {result && (
-            <section className="card p-6" aria-labelledby="tahlil-sarlavha">
-              <div className="flex items-center justify-between gap-2">
-                <h2 id="tahlil-sarlavha" className="font-display text-lg font-bold">
+            <section className="card p-4 sm:p-6" aria-labelledby="tahlil-sarlavha">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 id="tahlil-sarlavha" className="font-display text-base font-bold sm:text-lg">
                   Imo-ishoralar ketma-ketligi
                 </h2>
                 <span className="badge bg-slate-100 text-ink-soft">
@@ -268,12 +274,12 @@ export default function TextToSignPage() {
         </div>
 
         {/* O'ng ustun: 3D Avatar va boshqaruv */}
-        <div className="lg:col-span-7">
-          <div className="card overflow-hidden p-3 sm:p-4">
+        <div ref={avatarSectionRef} className="scroll-mt-20 lg:col-span-7">
+          <div className="card overflow-hidden p-2.5 sm:p-4">
             <AvatarCanvas player={player} overlayText={activeWord} />
 
             {/* Ijro paneli */}
-            <div className="mt-4 space-y-3 px-2 pb-2">
+            <div className="mt-3.5 space-y-3 px-1 pb-1 sm:mt-4 sm:px-2 sm:pb-2">
               <div className="flex items-center gap-3">
                 <input
                   type="range"
@@ -286,45 +292,51 @@ export default function TextToSignPage() {
                   aria-label="Animatsiya vaqt chizig‘i"
                   className="range"
                 />
-                <span className="w-16 text-right text-xs font-semibold tabular-nums text-ink-muted">
+                <span className="w-14 shrink-0 text-right text-xs font-semibold tabular-nums text-ink-muted sm:w-16">
                   {pState.durationSec ? `${pState.durationSec.toFixed(1)} s` : '0.0 s'}
                 </span>
               </div>
 
-              <div className="flex flex-wrap items-center gap-2.5">
-                {pState.playing ? (
-                  <button type="button" onClick={() => player.pause()} className="btn-primary">
-                    <Pause className="h-5 w-5" aria-hidden="true" /> To‘xtatish
-                  </button>
-                ) : (
+              <div className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center">
+                <div className="grid grid-cols-2 gap-2 sm:flex sm:items-center sm:gap-2.5">
+                  {pState.playing ? (
+                    <button type="button" onClick={() => player.pause()} className="btn-primary">
+                      <Pause className="h-5 w-5 shrink-0" aria-hidden="true" /> To‘xtatish
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => player.play()}
+                      disabled={!pState.loaded}
+                      className="btn-primary"
+                    >
+                      <Play className="h-5 w-5 shrink-0" aria-hidden="true" />
+                      {pState.progress > 0 && !pState.ended ? 'Davom etish' : 'Boshlash'}
+                    </button>
+                  )}
+
                   <button
                     type="button"
-                    onClick={() => player.play()}
+                    onClick={() => player.restart()}
                     disabled={!pState.loaded}
-                    className="btn-primary"
+                    className="btn-secondary"
                   >
-                    <Play className="h-5 w-5" aria-hidden="true" />
-                    {pState.progress > 0 && !pState.ended ? 'Davom ettirish' : 'Boshlash'}
+                    <RotateCcw className="h-5 w-5 shrink-0" aria-hidden="true" /> Qayta ko‘rish
                   </button>
-                )}
-
-                <button
-                  type="button"
-                  onClick={() => player.restart()}
-                  disabled={!pState.loaded}
-                  className="btn-secondary"
-                >
-                  <RotateCcw className="h-5 w-5" aria-hidden="true" /> Qayta ko‘rish
-                </button>
+                </div>
 
                 {/* Tezlikni boshqarish */}
-                <div className="ml-auto flex flex-wrap items-center gap-1 rounded-2xl border border-slate-200 bg-slate-50 p-1" role="group" aria-label="Animatsiya tezligi">
+                <div
+                  className="grid w-full grid-cols-6 items-center gap-1 rounded-2xl border border-slate-200 bg-slate-50 p-1 sm:ml-auto sm:flex sm:w-auto sm:flex-wrap"
+                  role="group"
+                  aria-label="Animatsiya tezligi"
+                >
                   {SPEEDS.map((sp) => (
                     <button
                       key={sp}
                       type="button"
                       onClick={() => player.setSpeed(sp)}
-                      className={`rounded-xl px-2.5 py-1.5 text-xs font-bold transition ${
+                      className={`rounded-xl px-1.5 py-2 text-center text-xs font-bold transition sm:px-2.5 sm:py-1.5 ${
                         pState.speed === sp ? 'bg-brand-600 text-white' : 'text-ink-soft hover:bg-white'
                       }`}
                     >

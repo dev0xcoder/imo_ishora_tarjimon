@@ -42,6 +42,7 @@ export default function DictionaryPage() {
   // 3D ko'rish
   const [tab, setTab] = useState('record') // record | preview
   const player = useMemo(() => new TimelinePlayer(), [])
+  const studioRef = useRef(null)
 
   const notify = (type, text) => {
     setMessage({ type, text })
@@ -67,8 +68,13 @@ export default function DictionaryPage() {
     refreshAll()
   }, [refreshAll])
 
-  const selectSign = async (sign) => {
+  const selectSign = async (sign, { scrollToStudio = false } = {}) => {
     setSelected(sign)
+    if (scrollToStudio && window.innerWidth < 1024) {
+      requestAnimationFrame(() => {
+        studioRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      })
+    }
     try {
       const full = await api.getSign(sign.id)
       setSelected(full)
@@ -220,18 +226,18 @@ export default function DictionaryPage() {
   }
 
   return (
-    <div className="container-page py-8 sm:py-10">
+    <div className="container-page py-5 sm:py-8 lg:py-10">
       {/* Sarlavha va dataset amallari */}
-      <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+      <div className="mb-5 flex flex-col gap-4 sm:mb-6 lg:flex-row lg:items-end lg:justify-between">
         <div>
           <span className="badge bg-brand-50 text-brand-700">AI Dataset va Model Studiyasi</span>
           <h1 className="mt-2 section-title">O‘zbek imo-ishoralari lug‘ati va o‘qitish</h1>
-          <p className="mt-1 max-w-2xl text-ink-soft">
+          <p className="mt-1 max-w-2xl text-sm text-ink-soft sm:text-base">
             Yangi o‘zbek imo-ishoralarini qo‘shing, kamera orqali 5+ tadan namuna yozib oling va tizim aniqligini oshiring.
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:flex-wrap sm:items-center">
           <button
             type="button"
             onClick={async () => {
@@ -245,16 +251,23 @@ export default function DictionaryPage() {
             }}
             className="btn-secondary btn-sm"
           >
-            <ShieldCheck className="h-4 w-4 text-accent-600" /> Tayyor bazani tiklash (119 ta)
+            <ShieldCheck className="h-4 w-4 shrink-0 text-accent-600" />
+            <span className="sm:hidden">Tiklash (119)</span>
+            <span className="hidden sm:inline">Bazani tiklash (119)</span>
           </button>
           <button type="button" onClick={handleRetrain} className="btn-secondary btn-sm">
-            <RefreshCw className="h-4 w-4 text-brand-600" /> Modelni qayta o‘qitish
+            <RefreshCw className="h-4 w-4 shrink-0 text-brand-600" />
+            <span>Qayta o‘qitish</span>
           </button>
           <a href={api.exportUrl()} download="uzsl_dataset.json" className="btn-secondary btn-sm">
-            <Download className="h-4 w-4" /> Dataset eksport (JSON)
+            <Download className="h-4 w-4 shrink-0" />
+            <span className="sm:hidden">Eksport</span>
+            <span className="hidden sm:inline">Eksport (JSON)</span>
           </a>
           <label className="btn-secondary btn-sm cursor-pointer">
-            <Upload className="h-4 w-4" /> Dataset import
+            <Upload className="h-4 w-4 shrink-0" />
+            <span className="sm:hidden">Import</span>
+            <span className="hidden sm:inline">Import (JSON)</span>
             <input type="file" accept="application/json" onChange={handleImport} className="hidden" />
           </label>
         </div>
@@ -263,7 +276,7 @@ export default function DictionaryPage() {
       {message && (
         <div
           role="status"
-          className={`mb-6 rounded-2xl border p-4 text-sm font-semibold ${
+          className={`mb-5 rounded-2xl border p-3.5 text-sm font-semibold sm:mb-6 sm:p-4 ${
             message.type === 'ok'
               ? 'border-accent-300 bg-accent-50 text-accent-900'
               : 'border-red-300 bg-red-50 text-red-900'
@@ -275,35 +288,36 @@ export default function DictionaryPage() {
 
       {/* Model statistikasi */}
       {model && (
-        <div className="mb-6 grid gap-4 sm:grid-cols-4">
-          <div className="card p-4">
+        <div className="mb-5 grid grid-cols-2 gap-3 sm:mb-6 sm:grid-cols-4 sm:gap-4">
+          <div className="card p-3.5 sm:p-4">
             <p className="text-xs font-semibold text-ink-muted">O‘rgatilgan imo-ishoralar</p>
-            <p className="mt-1 font-display text-2xl font-extrabold text-ink">{model.num_signs || 0}</p>
+            <p className="mt-1 font-display text-xl font-extrabold text-ink sm:text-2xl">{model.num_signs || 0}</p>
           </div>
-          <div className="card p-4">
+          <div className="card p-3.5 sm:p-4">
             <p className="text-xs font-semibold text-ink-muted">Jami yozuv namunalari</p>
-            <p className="mt-1 font-display text-2xl font-extrabold text-ink">{model.num_samples || 0}</p>
+            <p className="mt-1 font-display text-xl font-extrabold text-ink sm:text-2xl">{model.num_samples || 0}</p>
           </div>
-          <div className="card p-4">
+          <div className="card p-3.5 sm:p-4">
             <p className="text-xs font-semibold text-ink-muted">Tekshiruv aniqligi (LOO)</p>
-            <p className="mt-1 font-display text-2xl font-extrabold text-accent-700">
+            <p className="mt-1 font-display text-xl font-extrabold text-accent-700 sm:text-2xl">
               {model.loo_accuracy != null ? `${Math.round(model.loo_accuracy * 100)}%` : '—'}
             </p>
           </div>
-          <div className="card p-4">
+          <div className="card p-3.5 sm:p-4">
             <p className="text-xs font-semibold text-ink-muted">Faol AI dvigateli</p>
-            <p className="mt-1 flex items-center gap-1.5 font-display text-lg font-bold text-brand-700">
-              <Brain className="h-5 w-5" /> {model.type === 'torch' ? 'PyTorch GRU' : 'Holistik kNN'}
+            <p className="mt-1 flex items-center gap-1.5 font-display text-sm font-bold leading-snug text-brand-700 sm:text-[15px] lg:text-lg">
+              <Brain className="h-4 w-4 shrink-0 sm:h-5 sm:w-5" />
+              <span>{model.type === 'torch' ? 'PyTorch GRU' : 'Holistik kNN'}</span>
             </p>
           </div>
         </div>
       )}
 
-      <div className="grid gap-6 lg:grid-cols-12">
+      <div className="grid gap-5 sm:gap-6 lg:grid-cols-12">
         {/* Chap panel: Lug'at ro'yxati + Yangi qo'shish */}
-        <div className="space-y-6 lg:col-span-5">
+        <div className="space-y-5 sm:space-y-6 lg:col-span-5">
           {/* Yangi so'z qo'shish formasi */}
-          <form onSubmit={handleCreateSign} className="card p-6">
+          <form onSubmit={handleCreateSign} className="card p-4 sm:p-6">
             <h2 className="font-display text-lg font-bold">Yangi imo-ishora qo‘shish</h2>
             <div className="mt-4 grid gap-3 sm:grid-cols-3">
               <div className="sm:col-span-2">
@@ -350,7 +364,7 @@ export default function DictionaryPage() {
               </div>
             </div>
 
-            <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+            <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
               <label className="inline-flex cursor-pointer items-center gap-2 text-sm font-medium text-ink-soft">
                 <input
                   type="checkbox"
@@ -360,14 +374,14 @@ export default function DictionaryPage() {
                 />
                 Mutaxassis tasdiqlagan
               </label>
-              <button type="submit" className="btn-primary btn-sm">
+              <button type="submit" className="btn-primary btn-sm w-full sm:w-auto">
                 <Plus className="h-4 w-4" /> Lug‘atga qo‘shish
               </button>
             </div>
           </form>
 
           {/* Tavsiya etilgan boshlang'ich o'zbek so'zlari */}
-          <div className="card p-5">
+          <div className="card p-4 sm:p-5">
             <p className="text-sm font-bold text-ink">Tezkor boshlash: ko‘p ishlatiladigan o‘zbek so‘zlari</p>
             <p className="mt-0.5 text-xs text-ink-muted">So‘zni bosing va kamera orqali uning haqiqiy o‘zbek imo-ishorasini yozib oling:</p>
             <div className="mt-3 flex max-h-36 flex-wrap gap-1.5 overflow-y-auto">
@@ -376,7 +390,7 @@ export default function DictionaryPage() {
                   key={st.word}
                   type="button"
                   onClick={() => handleQuickStarter(st)}
-                  className={`rounded-xl border px-2.5 py-1 text-xs font-semibold transition ${
+                  className={`rounded-xl border px-2.5 py-1.5 text-xs font-semibold transition ${
                     st.sample_count > 0
                       ? 'border-accent-300 bg-accent-50 text-accent-800'
                       : 'border-slate-200 bg-slate-50 text-ink-soft hover:border-brand-300 hover:text-brand-700'
@@ -389,10 +403,10 @@ export default function DictionaryPage() {
           </div>
 
           {/* Mavjud lug'at */}
-          <div className="card p-5">
-            <div className="flex gap-2">
+          <div className="card p-4 sm:p-5">
+            <div className="flex flex-col gap-2 sm:flex-row">
               <div className="relative flex-1">
-                <Search className="pointer-events-none absolute left-3.5 top-3.5 h-4 w-4 text-slate-400" />
+                <Search className="pointer-events-none absolute left-3.5 top-3 h-4 w-4 text-slate-400" />
                 <input
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
@@ -404,7 +418,7 @@ export default function DictionaryPage() {
               <select
                 value={catFilter}
                 onChange={(e) => setCatFilter(e.target.value)}
-                className="rounded-2xl border border-slate-200 bg-white px-3 text-sm font-medium"
+                className="rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm font-medium sm:rounded-2xl"
                 aria-label="Toifa bo‘yicha saralash"
               >
                 <option value="">Barcha toifalar</option>
@@ -414,28 +428,28 @@ export default function DictionaryPage() {
               </select>
             </div>
 
-            <div className="mt-4 max-h-[360px] space-y-2 overflow-y-auto pr-1">
+            <div className="mt-4 max-h-[340px] space-y-2 overflow-y-auto pr-1 sm:max-h-[360px]">
               {signs.length === 0 && (
                 <p className="py-6 text-center text-sm text-ink-muted">Lug‘at hozircha bo‘sh.</p>
               )}
               {signs.map((s) => (
                 <div
                   key={s.id}
-                  onClick={() => selectSign(s)}
+                  onClick={() => selectSign(s, { scrollToStudio: true })}
                   role="button"
                   tabIndex={0}
-                  onKeyDown={(e) => e.key === 'Enter' && selectSign(s)}
-                  className={`flex cursor-pointer items-center justify-between rounded-2xl border p-3.5 transition ${
+                  onKeyDown={(e) => e.key === 'Enter' && selectSign(s, { scrollToStudio: true })}
+                  className={`flex cursor-pointer items-center justify-between gap-2 rounded-2xl border p-3 transition sm:p-3.5 ${
                     selected?.id === s.id
                       ? 'border-brand-500 bg-brand-50/70'
                       : 'border-slate-200 hover:border-brand-200 hover:bg-slate-50'
                   }`}
                 >
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <span className="font-bold text-ink">{s.word}</span>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                      <span className="break-words font-bold text-ink">{s.word}</span>
                       {!!s.verified && (
-                        <ShieldCheck className="h-4 w-4 text-accent-600" title="Mutaxassis tasdiqlagan" />
+                        <ShieldCheck className="h-4 w-4 shrink-0 text-accent-600" title="Mutaxassis tasdiqlagan" />
                       )}
                       <span className="badge bg-slate-100 text-ink-muted">{CATEGORY_LABELS[s.category] || s.category}</span>
                     </div>
@@ -444,16 +458,16 @@ export default function DictionaryPage() {
                       {s.sample_count < 5 && ' (kamida 5 ta tavsiya etiladi)'}
                     </p>
                   </div>
-                  <div className="flex items-center gap-1">
+                  <div className="flex shrink-0 items-center gap-1">
                     {s.sample_count > 0 && (
                       <button
                         type="button"
                         onClick={(e) => {
                           e.stopPropagation()
-                          selectSign(s)
+                          selectSign(s, { scrollToStudio: true })
                           handlePreviewSign(s.id)
                         }}
-                        className="btn-ghost btn-sm"
+                        className="btn-ghost btn-sm px-2.5"
                         title="3D avatarda ko‘rish"
                       >
                         <Eye className="h-4 w-4" />
@@ -465,7 +479,7 @@ export default function DictionaryPage() {
                         e.stopPropagation()
                         handleDeleteSign(s)
                       }}
-                      className="btn-ghost btn-sm text-red-600"
+                      className="btn-ghost btn-sm px-2.5 text-red-600"
                       aria-label={`${s.word} so‘zini o‘chirish`}
                     >
                       <Trash2 className="h-4 w-4" />
@@ -478,21 +492,21 @@ export default function DictionaryPage() {
         </div>
 
         {/* O'ng panel: Namuna yozib olish va 3D ko'rish */}
-        <div className="space-y-5 lg:col-span-7">
-          <div className="card p-6">
+        <div ref={studioRef} className="scroll-mt-20 space-y-5 lg:col-span-7">
+          <div className="card p-4 sm:p-6">
             {selected ? (
               <>
-                <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-                  <div>
+                <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+                  <div className="min-w-0">
                     <span className="text-xs font-semibold uppercase tracking-wider text-brand-600">Tanlangan imo-ishora</span>
-                    <h2 className="font-display text-2xl font-extrabold text-ink">«{selected.word}»</h2>
+                    <h2 className="break-words font-display text-xl font-extrabold text-ink sm:text-2xl">«{selected.word}»</h2>
                     {selected.description && <p className="text-sm text-ink-soft">{selected.description}</p>}
                   </div>
-                  <div className="flex rounded-2xl border border-slate-200 bg-slate-50 p-1">
+                  <div className="grid w-full grid-cols-2 rounded-2xl border border-slate-200 bg-slate-50 p-1 sm:flex sm:w-auto">
                     <button
                       type="button"
                       onClick={() => setTab('record')}
-                      className={`rounded-xl px-4 py-2 text-sm font-bold ${
+                      className={`rounded-xl px-2.5 py-2 text-center text-xs font-bold sm:px-4 sm:text-sm ${
                         tab === 'record' ? 'bg-brand-600 text-white' : 'text-ink-soft'
                       }`}
                     >
@@ -502,7 +516,7 @@ export default function DictionaryPage() {
                       type="button"
                       onClick={() => handlePreviewSign(selected.id)}
                       disabled={!samples.length}
-                      className={`rounded-xl px-4 py-2 text-sm font-bold disabled:opacity-40 ${
+                      className={`rounded-xl px-2.5 py-2 text-center text-xs font-bold disabled:opacity-40 sm:px-4 sm:text-sm ${
                         tab === 'preview' ? 'bg-brand-600 text-white' : 'text-ink-soft'
                       }`}
                     >
@@ -525,7 +539,7 @@ export default function DictionaryPage() {
                             </div>
                           )}
                           {recPhase === 'recording' && (
-                            <div className="absolute right-3 top-3 rounded-2xl bg-red-600 px-4 py-2 text-sm font-bold text-white animate-pulse-ring">
+                            <div className="absolute right-3 top-3 rounded-2xl bg-red-600 px-3.5 py-1.5 text-xs font-bold text-white animate-pulse-ring sm:px-4 sm:py-2 sm:text-sm">
                               ● YOZILMOQDA · {recCount} kadr
                             </div>
                           )}
@@ -533,31 +547,31 @@ export default function DictionaryPage() {
                       }
                     />
 
-                    <div className="mt-4 flex flex-wrap items-center gap-3">
+                    <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
                       {recPhase === 'recording' ? (
-                        <button type="button" onClick={finishRecording} className="btn-danger btn-lg">
-                          <Square className="h-5 w-5" /> Yozishni tugatish va saqlash
+                        <button type="button" onClick={finishRecording} className="btn-danger btn-lg w-full sm:w-auto">
+                          <Square className="h-5 w-5 shrink-0" /> Yozishni tugatish va saqlash
                         </button>
                       ) : (
                         <button
                           type="button"
                           onClick={startRecording}
                           disabled={!camReady || recPhase !== 'idle'}
-                          className="btn-accent btn-lg"
+                          className="btn-accent btn-lg w-full sm:w-auto"
                         >
                           {recPhase === 'saving' ? (
-                            <Loader2 className="h-5 w-5 animate-spin" />
+                            <Loader2 className="h-5 w-5 shrink-0 animate-spin" />
                           ) : (
-                            <CircleDot className="h-5 w-5" />
+                            <CircleDot className="h-5 w-5 shrink-0" />
                           )}
-                          «{selected.word}» namunasini yozib olish (3 s tayyorlanish)
+                          <span>«{selected.word}» namunasini yozib olish (3 s)</span>
                         </button>
                       )}
                       <input
                         value={signer}
                         onChange={(e) => setSigner(e.target.value)}
                         placeholder="Ko‘rsatuvchi ismi (ixtiyoriy)"
-                        className="input max-w-[220px] py-2.5 text-sm"
+                        className="input w-full py-2.5 text-sm sm:max-w-[220px]"
                       />
                     </div>
                   </>
@@ -595,8 +609,10 @@ export default function DictionaryPage() {
                 </div>
               </>
             ) : (
-              <div className="py-16 text-center text-ink-muted">
-                <p className="font-display text-xl font-bold text-ink">Chap tomondan so‘z tanlang yoki yangi so‘z qo‘shing</p>
+              <div className="py-10 text-center text-ink-muted sm:py-16">
+                <p className="font-display text-lg font-bold text-ink sm:text-xl">
+                  Ro‘yxatdan so‘z tanlang yoki yangi so‘z qo‘shing
+                </p>
                 <p className="mx-auto mt-2 max-w-md text-sm">
                   Har bir imo-ishorani turli tezlik va biroz farqli burchaklardan 5–10 marta yozib olsangiz, AI modeli uni
                   juda yuqori aniqlikda taniy boshlaydi.

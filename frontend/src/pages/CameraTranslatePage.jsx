@@ -207,43 +207,47 @@ export default function CameraTranslatePage() {
   )
 
   return (
-    <div className="container-page py-8 sm:py-10">
-      <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+    <div className="container-page py-5 sm:py-8 lg:py-10">
+      <div className="mb-5 flex flex-col gap-4 sm:mb-6 lg:flex-row lg:items-end lg:justify-between">
         <div>
           <span className="badge bg-brand-50 text-brand-700">
-            1-yo‘nalish · Real vaqt rejimi · {modelInfo?.num_signs || 119} ta o‘zbek ishorasi tayyor
+            1-yo‘nalish · Real vaqt · {modelInfo?.num_signs || 119} ta ishora tayyor
           </span>
           <h1 className="mt-2 section-title">Imo-ishoradan o‘zbek tiliga tarjima</h1>
-          <p className="mt-1 text-ink-soft">
+          <p className="mt-1 text-sm text-ink-soft sm:text-base">
             Kamerani yoqing va o‘zbek imo-ishora tilida so‘z/iboralar ko‘rsating yoki daktil alifbosida harflab yozing.
           </p>
         </div>
 
         {/* Tanib olish rejimi: So'zlar yoki Daktil alifbosi */}
-        <div className="flex rounded-2xl border border-slate-200 bg-white p-1.5 shadow-sm" role="tablist" aria-label="Tanib olish rejimi">
+        <div
+          className="grid w-full grid-cols-2 rounded-2xl border border-slate-200 bg-white p-1 shadow-sm sm:inline-flex sm:w-auto sm:p-1.5"
+          role="tablist"
+          aria-label="Tanib olish rejimi"
+        >
           <button
             type="button"
             role="tab"
             aria-selected={mode === 'words'}
             onClick={() => setMode('words')}
-            className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold transition ${
+            className={`inline-flex items-center justify-center gap-1.5 rounded-xl px-2.5 py-2.5 text-xs font-bold transition sm:gap-2 sm:px-4 sm:text-sm ${
               mode === 'words' ? 'bg-brand-600 text-white shadow-sm' : 'text-ink-soft hover:bg-slate-50'
             }`}
           >
-            <Hand className="h-4 w-4" aria-hidden="true" />
-            So‘z va iboralar ({wordSigns.length || 90})
+            <Hand className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span className="truncate">So‘zlar ({wordSigns.length || 90})</span>
           </button>
           <button
             type="button"
             role="tab"
             aria-selected={mode === 'dactyl'}
             onClick={() => setMode('dactyl')}
-            className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold transition ${
+            className={`inline-flex items-center justify-center gap-1.5 rounded-xl px-2.5 py-2.5 text-xs font-bold transition sm:gap-2 sm:px-4 sm:text-sm ${
               mode === 'dactyl' ? 'bg-accent-600 text-white shadow-sm' : 'text-ink-soft hover:bg-slate-50'
             }`}
           >
-            <Keyboard className="h-4 w-4" aria-hidden="true" />
-            Daktil — harflab ({dactylSigns.length || 29})
+            <Keyboard className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span className="truncate">Daktil ({dactylSigns.length || 29})</span>
           </button>
         </div>
       </div>
@@ -270,11 +274,11 @@ export default function CameraTranslatePage() {
             statusBadge={stateBadge}
             overlay={
               liveHint?.status === 'recognized' && (
-                <div className="pointer-events-none absolute bottom-4 left-1/2 -translate-x-1/2 rounded-2xl bg-black/75 px-5 py-2.5 text-white shadow-lg backdrop-blur">
-                  <span className="text-xs uppercase tracking-wider text-brand-300">
+                <div className="pointer-events-none absolute bottom-3 left-1/2 max-w-[calc(100%-1.5rem)] -translate-x-1/2 truncate rounded-2xl bg-black/75 px-3.5 py-2 text-center text-white shadow-lg backdrop-blur sm:bottom-4 sm:px-5 sm:py-2.5">
+                  <span className="text-[11px] uppercase tracking-wider text-brand-300 sm:text-xs">
                     {liveHint.provisional ? 'Taxminiy:' : 'Aniqlandi:'}
                   </span>{' '}
-                  <span className="text-lg font-extrabold">{liveHint.word}</span>
+                  <span className="text-base font-extrabold sm:text-lg">{liveHint.word}</span>
                   {liveHint.confidence != null && (
                     <span className="ml-2 text-xs text-slate-300">{Math.round(liveHint.confidence * 100)}%</span>
                   )}
@@ -286,10 +290,10 @@ export default function CameraTranslatePage() {
 
         {/* O'ng ustun: Real vaqt tarjima oynasi */}
         <div className="flex flex-col gap-5 lg:col-span-5">
-          <section className="card flex flex-1 flex-col justify-between p-6" aria-labelledby="tarjima-sarlavha">
+          <section className="card flex flex-1 flex-col justify-between p-4 sm:p-6" aria-labelledby="tarjima-sarlavha">
             <div>
-              <div className="flex items-center justify-between gap-2">
-                <h2 id="tarjima-sarlavha" className="font-display text-xl font-bold">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 id="tarjima-sarlavha" className="font-display text-lg font-bold sm:text-xl">
                   Real vaqt tarjima oynasi
                 </h2>
                 <span className="badge bg-slate-100 text-ink-soft">
@@ -299,12 +303,12 @@ export default function CameraTranslatePage() {
 
               <div
                 aria-live="polite"
-                className="mt-4 min-h-[155px] rounded-2xl border border-slate-200 bg-slate-50/70 p-5"
+                className="mt-3.5 min-h-[120px] rounded-2xl border border-slate-200 bg-slate-50/70 p-4 sm:mt-4 sm:min-h-[155px] sm:p-5"
               >
                 {sentence ? (
-                  <p className="text-2xl font-bold leading-snug text-ink">{sentence}</p>
+                  <p className="break-words text-xl font-bold leading-snug text-ink sm:text-2xl">{sentence}</p>
                 ) : (
-                  <p className="text-base text-ink-muted">
+                  <p className="text-sm text-ink-muted sm:text-base">
                     {camActive
                       ? mode === 'dactyl'
                         ? 'Qo‘lingizda o‘zbek daktil harflarini ko‘rsating (~0.4 soniya tutib turing)…'
@@ -369,20 +373,20 @@ export default function CameraTranslatePage() {
               )}
 
               {/* Ovoz sozlamalari */}
-              <div className="mt-4 flex flex-wrap items-center gap-3 text-sm">
-                <label className="inline-flex items-center gap-2 font-medium text-ink-soft">
-                  Ovoz:
+              <div className="mt-4 flex flex-col gap-2.5 text-sm sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+                <label className="flex items-center gap-2 font-medium text-ink-soft">
+                  <span className="shrink-0">Ovoz:</span>
                   <select
                     value={voice}
                     onChange={(e) => setVoice(e.target.value)}
-                    className="rounded-xl border border-slate-200 bg-white px-3 py-1.5 font-semibold text-ink"
+                    className="min-w-0 flex-1 rounded-xl border border-slate-200 bg-white px-3 py-2 font-semibold text-ink sm:flex-none sm:py-1.5"
                     aria-label="O‘zbek ovozini tanlash"
                   >
                     <option value="ayol">Madina (ayol ovozi)</option>
                     <option value="erkak">Sardor (erkak ovozi)</option>
                   </select>
                 </label>
-                <label className="ml-auto inline-flex cursor-pointer items-center gap-2 font-medium text-ink-soft">
+                <label className="inline-flex cursor-pointer items-center gap-2 font-medium text-ink-soft">
                   <input
                     type="checkbox"
                     className="h-4 w-4 rounded accent-brand-600"
@@ -407,14 +411,15 @@ export default function CameraTranslatePage() {
                 </button>
               </div>
 
-              <div className="flex flex-wrap gap-2">
+              <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
                 <button
                   type="button"
                   onClick={handleBackspace}
                   disabled={!words.length && !spelling}
                   className="btn-secondary btn-sm"
                 >
-                  <Delete className="h-4 w-4" /> {spelling ? 'Harfni o‘chirish' : 'Oxirgi so‘zni o‘chirish'}
+                  <Delete className="h-4 w-4 shrink-0" />
+                  <span className="truncate">{spelling ? 'Harfni o‘chirish' : 'Oxirgini o‘chirish'}</span>
                 </button>
                 <button
                   type="button"
@@ -422,8 +427,8 @@ export default function CameraTranslatePage() {
                   disabled={!sentence}
                   className="btn-secondary btn-sm"
                 >
-                  <BookmarkPlus className="h-4 w-4" />
-                  {savedNotice ? 'Saqlandi!' : 'Tarixga saqlash'}
+                  <BookmarkPlus className="h-4 w-4 shrink-0" />
+                  <span className="truncate">{savedNotice ? 'Saqlandi!' : 'Tarixga saqlash'}</span>
                 </button>
                 <button
                   type="button"
@@ -431,15 +436,16 @@ export default function CameraTranslatePage() {
                   disabled={!sentence}
                   className="btn-secondary btn-sm"
                 >
-                  <MessageSquareText className="h-4 w-4" /> 3D avatarda ko‘rish
+                  <MessageSquareText className="h-4 w-4 shrink-0" />
+                  <span className="truncate">3D avatarda ko‘rish</span>
                 </button>
                 <button
                   type="button"
                   onClick={handleClear}
                   disabled={!words.length && !spelling && !liveHint}
-                  className="btn-ghost btn-sm ml-auto text-red-600 hover:bg-red-50"
+                  className="btn-ghost btn-sm border border-red-100 text-red-600 hover:bg-red-50 sm:ml-auto sm:border-transparent"
                 >
-                  <Trash2 className="h-4 w-4" /> Tozalash
+                  <Trash2 className="h-4 w-4 shrink-0" /> Tozalash
                 </button>
               </div>
             </div>
@@ -448,21 +454,22 @@ export default function CameraTranslatePage() {
       </div>
 
       {/* O'qitilgan o'zbek imo-ishoralari ma'lumotnomasi */}
-      <section className="card mt-6 p-5">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2">
-            <Sparkles className="h-5 w-5 text-brand-600" aria-hidden="true" />
-            <h2 className="font-display text-base font-bold text-ink">
+      <section className="card mt-6 p-4 sm:p-5">
+        <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+          <div className="flex items-start gap-2 sm:items-center">
+            <Sparkles className="mt-0.5 h-5 w-5 shrink-0 text-brand-600 sm:mt-0" aria-hidden="true" />
+            <h2 className="font-display text-sm font-bold text-ink sm:text-base">
               Modelga yuklangan tayyor o‘zbek imo-ishoralari ({allSigns.length} ta: {wordSigns.length} ta so‘z/ibora + {dactylSigns.length} ta daktil harfi)
             </h2>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="grid grid-cols-2 gap-2 sm:flex sm:items-center">
             <Link to="/lugat" className="btn-secondary btn-sm">
-              <PlusCircle className="h-4 w-4 text-brand-600" /> Yangi ishora qo‘shish
+              <PlusCircle className="h-4 w-4 shrink-0 text-brand-600" />
+              <span className="truncate">Yangi ishora</span>
             </Link>
             <button type="button" onClick={() => setShowGuide((v) => !v)} className="btn-secondary btn-sm">
-              {showGuide ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
-              {showGuide ? 'Yashirish' : 'Ro‘yxatni ko‘rish'}
+              {showGuide ? <ChevronUp className="h-4 w-4 shrink-0" /> : <ChevronDown className="h-4 w-4 shrink-0" />}
+              <span className="truncate">{showGuide ? 'Yashirish' : 'Ro‘yxatni ko‘rish'}</span>
             </button>
           </div>
         </div>
