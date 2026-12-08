@@ -13,11 +13,31 @@ SEED_FILE = Path(__file__).resolve().parents[1] / "seed_data" / "uzsl_seed.json.
 
 
 def ensure_seeded() -> dict:
-    """Agar lug'at bo'sh yoki namunalar kam bo'lsa, o'rnatilgan 119 ta o'zbek imo-ishorasini bazaga yuklaydi."""
-    existing = db.list_signs()
-    total_samples = sum(s.get("sample_count", 0) for s in existing)
-    if total_samples >= 50 or not SEED_FILE.exists():
+    """Baza bo'sh bo'lsa yoki seed faylida yangi rasmiy ishoralar paydo bo'lsa, faqat yetishmayotganlarini qo'shadi."""
+    if not SEED_FILE.exists():
+        existing = db.list_signs()
+        total_samples = sum(s.get("sample_count", 0) for s in existing)
         return {"seeded": False, "existing_signs": len(existing), "existing_samples": total_samples}
+
+    existing = db.list_signs()
+    existing_with_samples = {
+        s["normalized"] for s in existing if (s.get("sample_count") or 0) > 0
+    }
+    total_samples = sum(s.get("sample_count", 0) for s in existing)
+
+    if total_samples >= 50:
+        # Mavjud bazada (masalan Railway /data Volume) faqat yangi seed ishoralari bormi-yo'qligini tekshiramiz
+        with gzip.open(SEED_FILE, "rb") as gz:
+            payload = json.loads(gz.read().decode("utf-8"))
+        seed_norms = {
+            normalize_key(item.get("word", ""))
+            for item in payload.get("signs", [])
+            if item.get("word")
+        }
+        missing = [n for n in seed_norms if n and n not in existing_with_samples]
+        if not missing:
+            return {"seeded": False, "existing_signs": len(existing), "existing_samples": total_samples}
+
     return load_seed_into_db()
 
 

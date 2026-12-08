@@ -252,8 +252,8 @@ export default function DictionaryPage() {
             className="btn-secondary btn-sm"
           >
             <ShieldCheck className="h-4 w-4 shrink-0 text-accent-600" />
-            <span className="sm:hidden">Tiklash (119)</span>
-            <span className="hidden sm:inline">Bazani tiklash (119)</span>
+            <span className="sm:hidden">Tiklash (124)</span>
+            <span className="hidden sm:inline">Bazani tiklash (124)</span>
           </button>
           <button type="button" onClick={handleRetrain} className="btn-secondary btn-sm">
             <RefreshCw className="h-4 w-4 shrink-0 text-brand-600" />

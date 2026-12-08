@@ -28,9 +28,13 @@ from .services.seed_loader import ensure_seeded
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     db.init_db()
+    seeded_new = False
     if config.AUTO_SEED:
-        ensure_seeded()
-    get_recognizer()  # modelni yuklash yoki o'qitish
+        res = ensure_seeded()
+        seeded_new = bool(res.get("added_signs") or res.get("added_samples"))
+    rec = get_recognizer()  # modelni yuklash yoki o'qitish
+    if seeded_new:
+        rec.train()
     yield
 
 

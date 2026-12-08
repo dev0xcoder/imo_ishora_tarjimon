@@ -87,9 +87,9 @@ export const LEARNING_CATEGORIES = [
   {
     id: 'raqamlar',
     title: 'Raqamlar',
-    subtitle: '0 dan 100 gacha sonlar (1–10 3D tayyor)',
+    subtitle: '0–100 sonlar (1–10, 20, 50, 100 3D tayyor)',
     description:
-      '1 dan 10 gacha bo‘lgan asosiy o‘zbek imo-ishora raqamlarini aniq barmoq shakllari bilan o‘rganing. 0 hamda 20–100 o‘nliklari haqiqiy yozuv qo‘shilgach faollashadi.',
+      '1 dan 10 gacha hamda 20, 50, 100 rasmiy o‘zbek imo-ishora raqamlarini aniq barmoq shakllari bilan o‘rganing.',
     color: 'indigo',
     defaultView: 'front',
     lessons: [
@@ -104,10 +104,10 @@ export const LEARNING_CATEGORIES = [
       { id: 'num-9', title: '9 — To‘qqiz', signKey: "to'qqiz", note: 'O‘zbek imo-ishora tilidagi «To‘qqiz» soni.' },
       { id: 'num-10', title: '10 — O‘n', signKey: "o'n", note: 'O‘zbek imo-ishora tilidagi «O‘n» soni — o‘nliklar tizimining asosi.' },
       // Hali haqiqiy yozuv kiritilmagan sonlar — soxta harakat ko'rsatilmaydi, lug'atda qo'shilsa avtomatik ishlaydi:
-      { id: 'num-0', title: '0 — Nol', signKey: 'nol', note: 'Ushbu son hali haqiqiy UzSL bazasiga yozilmagan. Lug‘atda kamera orqali yozib qo‘shishingiz bilan bu dars avtomatik 3D avatarda ishlaydi.' },
-      { id: 'num-20', title: '20 — Yigirma', signKey: 'yigirma', note: 'O‘zbek imo-ishora tilida o‘nliklar alohida harakat bilan ko‘rsatiladi (soxta birlashtirish ishlatilmaydi). Haqiqiy namuna qo‘shilishi kutilmoqda.' },
-      { id: 'num-50', title: '50 — Ellik', signKey: 'ellik', note: 'Haqiqiy UzSL namunasi lug‘atga qo‘shilishi bilan ushbu dars avtomatik faollashadi.' },
-      { id: 'num-100', title: '100 — Yuz', signKey: 'yuz', note: 'Haqiqiy UzSL namunasi lug‘atga qo‘shilishi bilan ushbu dars avtomatik faollashadi.' },
+      { id: 'num-0', title: '0 — Nol', signKey: 'nol', note: 'Ushbu son hali rasmiy UzSL lug‘atiga kiritilmagan (imo-ishora.uz da sonlar 1 dan boshlanadi). Lug‘atda kamera orqali yozib qo‘shishingiz bilan bu dars avtomatik 3D avatarda ishlaydi.' },
+      { id: 'num-20', title: '20 — Yigirma', signKey: 'yigirma', note: 'O‘zbek imo-ishora tilidagi «20 — Yigirma» soni (imo-ishora.uz rasmiy lug‘atidan 3D ga o‘girilgan). O‘ng qo‘l barmoq harakatini «Qo‘llar yaqin» va 0.5× tezlikda kuzating.' },
+      { id: 'num-50', title: '50 — Ellik', signKey: 'ellik', note: 'O‘zbek imo-ishora tilidagi «50 — Ellik» soni (imo-ishora.uz rasmiy lug‘atidan 3D ga o‘girilgan). O‘ng qo‘l kaft va barmoq shaklini diqqat bilan kuzating.' },
+      { id: 'num-100', title: '100 — Yuz', signKey: 'yuz', note: 'O‘zbek imo-ishora tilidagi «100 — Yuz» soni (imo-ishora.uz rasmiy lug‘atidan 3D ga o‘girilgan). O‘ng qo‘lning yuqoridan pastga-yon harakatini sekin rejimda mashq qiling.' },
     ],
   },
 
@@ -165,10 +165,10 @@ export const LEARNING_CATEGORIES = [
       { id: 'tuy-tushundim', title: 'Tushundim (ishonch)', signKey: 'tushundim', note: 'Chakka oldidan ko‘rsatkich barmoq pastga qat’iy tushiriladi.' },
       { id: 'tuy-tushunmadim', title: 'Tushunmadim (ikkilanish)', signKey: 'tushunmadim', note: 'Peshona oldida kaft ikki tomonga tebranib tushunmaslik holatini bildiradi.' },
       // Halol: hali haqiqiy yozuvi mavjud bo'lmagan tuyg'ular
-      { id: 'tuy-xursand', title: 'Xursand', signKey: 'xursand', note: 'Hali haqiqiy UzSL namunasi bazaga kiritilmagan (soxta harakat ko‘rsatilmaydi). Lug‘atda yozib qo‘shilishi bilan avtomatik faollashadi.' },
-      { id: 'tuy-xafa', title: 'Xafa', signKey: 'xafa', note: 'Hali haqiqiy UzSL namunasi bazaga kiritilmagan. Lug‘atda yozib qo‘shilishi bilan avtomatik faollashadi.' },
-      { id: 'tuy-hayron', title: 'Hayron', signKey: 'hayron', note: 'Hali haqiqiy UzSL namunasi bazaga kiritilmagan. Lug‘atda yozib qo‘shilishi bilan avtomatik faollashadi.' },
-      { id: 'tuy-jahldor', title: 'Jahldor', signKey: 'jahldor', note: 'Hali haqiqiy UzSL namunasi bazaga kiritilmagan. Lug‘atda yozib qo‘shilishi bilan avtomatik faollashadi.' },
+      { id: 'tuy-xursand', title: 'Xursand', signKey: 'xursand', note: 'Hali rasmiy video yozuvi e’lon qilinmagan (imo-ishora.uz da «Xursand bo‘lmoq» hali videosiz). Lug‘atda kamera orqali yozib qo‘shilishi bilan avtomatik 3D darsga aylanadi.' },
+      { id: 'tuy-xafa', title: 'Xafa', signKey: 'xafa', note: 'Hali haqiqiy UzSL namunasi bazaga kiritilmagan (soxta harakat ko‘rsatilmaydi). Lug‘atda yozib qo‘shilishi bilan avtomatik faollashadi.' },
+      { id: 'tuy-hayron', title: 'Hayron', signKey: 'hayron', note: 'Ikki qo‘l ko‘krak oldida hayrat bilan yuqoriga-yon tomonga ochiladi, qoshlar ko‘tariladi (imo-ishora.uz: «Hayron bo‘lmoq»).' },
+      { id: 'tuy-jahldor', title: 'Jahldor', signKey: 'jahldor', note: 'O‘ng qo‘l keskin va qat’iy harakat bilan jahl hamda g‘azab holatini ifodalaydi (imo-ishora.uz: «Jahli chiqmoq»).' },
     ],
   },
 

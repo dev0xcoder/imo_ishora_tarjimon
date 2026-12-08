@@ -156,7 +156,7 @@ export default function HomePage() {
             <div className="max-w-2xl">
               <span className="badge bg-brand-100 text-brand-800">
                 <GraduationCap className="h-3.5 w-3.5" aria-hidden="true" />
-                Yangi bo‘lim · 7 ta mavzu, 95 ta 3D dars
+                Yangi bo‘lim · 7 ta mavzu, 100 ta 3D dars
               </span>
               <h2 className="mt-3 font-display text-xl font-bold text-ink sm:text-2xl lg:text-3xl">
                 O‘zbek imo-ishora tilini noldan bosqichma-bosqich o‘rganing
