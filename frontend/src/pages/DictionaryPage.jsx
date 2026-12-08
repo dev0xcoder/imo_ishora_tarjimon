@@ -315,7 +315,7 @@ export default function DictionaryPage() {
 
       <div className="grid gap-5 sm:gap-6 lg:grid-cols-12">
         {/* Chap panel: Lug'at ro'yxati + Yangi qo'shish */}
-        <div className="space-y-5 sm:space-y-6 lg:col-span-5">
+        <div className="min-w-0 space-y-5 sm:space-y-6 lg:col-span-5">
           {/* Yangi so'z qo'shish formasi */}
           <form onSubmit={handleCreateSign} className="card p-4 sm:p-6">
             <h2 className="font-display text-lg font-bold">Yangi imo-ishora qo‘shish</h2>
@@ -492,7 +492,7 @@ export default function DictionaryPage() {
         </div>
 
         {/* O'ng panel: Namuna yozib olish va 3D ko'rish */}
-        <div ref={studioRef} className="scroll-mt-20 space-y-5 lg:col-span-7">
+        <div ref={studioRef} className="min-w-0 scroll-mt-20 space-y-5 lg:col-span-7">
           <div className="card p-4 sm:p-6">
             {selected ? (
               <>

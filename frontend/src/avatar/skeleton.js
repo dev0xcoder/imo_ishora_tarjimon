@@ -1077,6 +1077,7 @@ export function prepareClip(rawFrames, fps = 30, word = '') {
 const lerpArr = (a, b, t) => (a && b ? a.map((v, i) => lerp(v, b[i], t)) : t < 0.5 ? a : b)
 
 export function lerpFrame(a, b, t) {
+  if (!a || !b) return a || b || restFrame()
   const pose = a.pose.map((p, i) => lerp3(p, b.pose[i], t))
   const shMid = lerp3(pose[P.LSH], pose[P.RSH], 0.5)
 

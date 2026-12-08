@@ -74,12 +74,15 @@ export class AvatarScene {
 
     this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' })
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2))
-    this.renderer.setSize(width, height)
+    this.renderer.setSize(width, height, false)
     this.renderer.outputColorSpace = THREE.SRGBColorSpace
     this.renderer.shadowMap.enabled = true
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping
     this.renderer.toneMappingExposure = 1.08
+    this.renderer.domElement.style.width = '100%'
+    this.renderer.domElement.style.height = '100%'
+    this.renderer.domElement.style.display = 'block'
     this.renderer.domElement.style.touchAction = 'none'
     this.renderer.domElement.style.cursor = 'grab'
     container.appendChild(this.renderer.domElement)
@@ -352,7 +355,7 @@ export class AvatarScene {
     const h = this.container.clientHeight || 480
     this.camera.aspect = w / h
     this.camera.updateProjectionMatrix()
-    this.renderer.setSize(w, h)
+    this.renderer.setSize(w, h, false)
   }
 
   dispose() {

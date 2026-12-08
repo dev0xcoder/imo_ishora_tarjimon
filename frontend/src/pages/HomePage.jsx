@@ -1,4 +1,4 @@
-import { ArrowRight, BookOpen, Brain, Camera, CheckCircle2, Hand, MessageSquareText, Sparkles, Volume2 } from 'lucide-react'
+import { ArrowRight, BookOpen, Brain, Camera, CheckCircle2, GraduationCap, Hand, MessageSquareText, Sparkles, Volume2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { api } from '../api/client'
@@ -36,6 +36,10 @@ export default function HomePage() {
             <Link to="/matn" className="btn-secondary btn-lg w-full sm:w-auto">
               <MessageSquareText className="h-5 w-5 text-accent-600 sm:h-6 sm:w-6" aria-hidden="true" />
               Matndan imo-ishoraga
+            </Link>
+            <Link to="/organish" className="btn-secondary btn-lg w-full sm:w-auto">
+              <GraduationCap className="h-5 w-5 text-brand-600 sm:h-6 sm:w-6" aria-hidden="true" />
+              Imo-ishoralarni o‘rganish
             </Link>
           </div>
 
@@ -142,6 +146,32 @@ export default function HomePage() {
               </Link>
             </div>
           </article>
+        </div>
+      </section>
+
+      {/* Imo-ishoralarni o'rganish kursi bloki */}
+      <section className="container-page pb-6 sm:pb-8">
+        <div className="card border-brand-200/80 bg-gradient-to-r from-brand-50 via-white to-accent-50/70 p-5 sm:p-8">
+          <div className="flex flex-col items-start justify-between gap-5 lg:flex-row lg:items-center lg:gap-6">
+            <div className="max-w-2xl">
+              <span className="badge bg-brand-100 text-brand-800">
+                <GraduationCap className="h-3.5 w-3.5" aria-hidden="true" />
+                Yangi bo‘lim · 7 ta mavzu, 95 ta 3D dars
+              </span>
+              <h2 className="mt-3 font-display text-xl font-bold text-ink sm:text-2xl lg:text-3xl">
+                O‘zbek imo-ishora tilini noldan bosqichma-bosqich o‘rganing
+              </h2>
+              <p className="mt-2 text-sm leading-relaxed text-ink-soft sm:text-base">
+                Alifbo, salomlashish, raqamlar, kundalik so‘zlar, his-tuyg‘ular, savol-javoblar va hayotiy suhbatlar —
+                har bir harakatni 3D avatarda 0.25× gacha sekinlashtirib, yaqinlashtirib va qayta ko‘rib mashq qiling.
+              </p>
+            </div>
+            <Link to="/organish" className="btn-primary w-full shrink-0 sm:w-auto">
+              <GraduationCap className="h-5 w-5" aria-hidden="true" />
+              O‘rganishni boshlash
+              <ArrowRight className="h-5 w-5" aria-hidden="true" />
+            </Link>
+          </div>
         </div>
       </section>
 

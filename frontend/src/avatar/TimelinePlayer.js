@@ -111,10 +111,11 @@ export class TimelinePlayer {
   /** Har bir render kadrida chaqiriladi. @returns kadr yoki null (dam olish holati) */
   tick(dt) {
     const tl = this.timeline
-    if (!tl) return null
+    if (!tl || !tl.frames?.length) return null
     const last = tl.frames.length - 1
-    if (this.playing) {
-      this.pos += dt * tl.fps * this.speed
+    const safeDt = Math.max(0, Number.isFinite(dt) ? dt : 0)
+    if (this.playing && safeDt > 0) {
+      this.pos = Math.max(0, this.pos + safeDt * tl.fps * this.speed)
       if (this.pos >= last) {
         if (this.loop) this.pos = 0
         else {
@@ -125,9 +126,10 @@ export class TimelinePlayer {
       }
       this.emit()
     }
-    const lo = Math.floor(this.pos)
+    const clampedPos = Math.max(0, Math.min(this.pos, last))
+    const lo = Math.floor(clampedPos)
     const hi = Math.min(lo + 1, last)
-    return lerpFrame(tl.frames[lo], tl.frames[hi], this.pos - lo)
+    return lerpFrame(tl.frames[lo], tl.frames[hi], clampedPos - lo)
   }
 
   get rest() {

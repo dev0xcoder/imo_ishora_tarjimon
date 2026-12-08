@@ -12,10 +12,10 @@ const VIEW_MODES = [
  * Realistik 3D imo-ishora tarjimoni avatari komponenti (Three.js + GLB).
  * `player` (TimelinePlayer) berilsa vaqt chizig'ini ravon ijro etadi; sichqoncha bilan 360° aylantirish va zoom mavjud.
  */
-export default function AvatarCanvas({ player, overlayText = '', className = '' }) {
+export default function AvatarCanvas({ player, overlayText = '', defaultView = 'front', className = '' }) {
   const hostRef = useRef(null)
   const sceneRef = useRef(null)
-  const [viewMode, setViewMode] = useState('front')
+  const [viewMode, setViewMode] = useState(defaultView)
   const [modelReady, setModelReady] = useState(false)
   const [loadError, setLoadError] = useState(false)
 
@@ -31,6 +31,7 @@ export default function AvatarCanvas({ player, overlayText = '', className = '' 
         onReady: () => setModelReady(true),
         onError: () => setLoadError(true),
       })
+      scene.setCameraPreset(defaultView)
       sceneRef.current = scene
     } catch (e) {
       console.error('WebGL xatosi:', e)
@@ -42,10 +43,10 @@ export default function AvatarCanvas({ player, overlayText = '', className = '' 
     const start = last
 
     const loop = (now) => {
-      const dt = Math.min(0.1, (now - last) / 1000)
+      const dt = Math.max(0, Math.min(0.1, (now - last) / 1000))
       last = now
       const frame = player?.tick(dt) || player?.rest
-      scene.applyFrame(frame, (now - start) / 1000, dt)
+      scene.applyFrame(frame, Math.max(0, (now - start) / 1000), dt)
       scene.render()
       raf = requestAnimationFrame(loop)
     }
@@ -56,7 +57,12 @@ export default function AvatarCanvas({ player, overlayText = '', className = '' 
       sceneRef.current = null
       scene.dispose()
     }
-  }, [player])
+  }, [player]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    setViewMode(defaultView)
+    sceneRef.current?.setCameraPreset(defaultView)
+  }, [defaultView])
 
   const handleSelectView = (mode) => {
     setViewMode(mode)

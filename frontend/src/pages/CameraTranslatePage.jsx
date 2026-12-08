@@ -267,7 +267,7 @@ export default function CameraTranslatePage() {
 
       <div className="grid gap-6 lg:grid-cols-12">
         {/* Chap ustun: Kamera */}
-        <div className="lg:col-span-7">
+        <div className="min-w-0 lg:col-span-7">
           <CameraStage
             onFrame={handleFrame}
             onActiveChange={handleActiveChange}
@@ -289,7 +289,7 @@ export default function CameraTranslatePage() {
         </div>
 
         {/* O'ng ustun: Real vaqt tarjima oynasi */}
-        <div className="flex flex-col gap-5 lg:col-span-5">
+        <div className="flex min-w-0 flex-col gap-5 lg:col-span-5">
           <section className="card flex flex-1 flex-col justify-between p-4 sm:p-6" aria-labelledby="tarjima-sarlavha">
             <div>
               <div className="flex flex-wrap items-center justify-between gap-2">

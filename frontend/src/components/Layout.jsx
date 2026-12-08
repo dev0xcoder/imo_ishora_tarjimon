@@ -1,18 +1,19 @@
-import { BookOpen, Camera, Contrast, Hand, History, Home, Info, Menu, MessageSquareText, Type, X } from 'lucide-react'
+import { BookOpen, Camera, Contrast, GraduationCap, Hand, History, Home, Info, Menu, MessageSquareText, Type, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { useAccessibility } from '../context/AccessibilityContext'
 import HistoryDrawer from './HistoryDrawer'
 
 const NAV_ITEMS = [
-  { to: '/', label: 'Bosh sahifa', shortLabel: 'Bosh', icon: Home, end: true },
-  { to: '/kamera', label: 'Imo-ishoradan matnga', shortLabel: 'Kamera', icon: Camera },
-  { to: '/matn', label: 'Matndan imo-ishoraga', shortLabel: '3D Avatar', icon: MessageSquareText },
-  { to: '/lugat', label: 'Lug‘at va o‘qitish', shortLabel: 'Lug‘at', icon: BookOpen },
-  { to: '/haqida', label: 'Biz haqimizda', shortLabel: 'Haqida', icon: Info },
+  { to: '/', label: 'Bosh sahifa', navLabel: 'Bosh sahifa', shortLabel: 'Bosh', icon: Home, end: true },
+  { to: '/kamera', label: 'Imo-ishoradan matnga', navLabel: 'Kamera', shortLabel: 'Kamera', icon: Camera },
+  { to: '/matn', label: 'Matndan imo-ishoraga', navLabel: 'Matndan 3D ga', shortLabel: '3D', icon: MessageSquareText },
+  { to: '/organish', label: 'Imo-ishoralarni o‘rganish', navLabel: 'O‘rganish', shortLabel: 'O‘rganish', icon: GraduationCap },
+  { to: '/lugat', label: 'Lug‘at va o‘qitish', navLabel: 'Lug‘at', shortLabel: 'Lug‘at', icon: BookOpen },
+  { to: '/haqida', label: 'Biz haqimizda', navLabel: 'Biz haqimizda', shortLabel: 'Haqida', icon: Info },
 ]
 
-const MOBILE_TABS = NAV_ITEMS.slice(0, 4)
+const MOBILE_TABS = NAV_ITEMS.slice(0, 5)
 
 export default function Layout({ children }) {
   const [menuOpen, setMenuOpen] = useState(false)
@@ -67,19 +68,19 @@ export default function Layout({ children }) {
           </Link>
 
           <nav className="hidden items-center gap-0.5 lg:flex xl:gap-1" aria-label="Asosiy menyu">
-            {NAV_ITEMS.map(({ to, label, icon: Icon, end }) => (
+            {NAV_ITEMS.map(({ to, navLabel, icon: Icon, end }) => (
               <NavLink
                 key={to}
                 to={to}
                 end={end}
                 className={({ isActive }) =>
-                  `inline-flex min-h-[44px] items-center gap-1.5 rounded-2xl px-2.5 py-2 text-xs font-semibold transition xl:gap-2 xl:px-4 xl:text-sm ${
+                  `inline-flex min-h-[44px] items-center gap-1.5 whitespace-nowrap rounded-2xl px-2.5 py-2 text-xs font-semibold transition xl:gap-2 xl:px-3.5 xl:text-sm ${
                     isActive ? 'bg-brand-50 text-brand-700' : 'text-ink-soft hover:bg-slate-100 hover:text-ink'
                   }`
                 }
               >
                 <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
-                {label}
+                {navLabel}
               </NavLink>
             ))}
           </nav>
@@ -189,6 +190,7 @@ export default function Layout({ children }) {
           <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 sm:justify-end">
             <Link to="/kamera" className="hover:text-brand-600">Kamera tarjimasi</Link>
             <Link to="/matn" className="hover:text-brand-600">3D Avatar tarjimasi</Link>
+            <Link to="/organish" className="hover:text-brand-600">Imo-ishoralarni o‘rganish</Link>
             <Link to="/lugat" className="hover:text-brand-600">Imo-ishoralar lug‘ati</Link>
             <Link to="/haqida" className="hover:text-brand-600">Biz haqimizda</Link>
           </div>
@@ -200,14 +202,14 @@ export default function Layout({ children }) {
         aria-label="Tezkor mobil navigatsiya"
         className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200/90 bg-white/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-6px_24px_rgba(15,23,42,0.06)] backdrop-blur-md md:hidden"
       >
-        <div className="grid grid-cols-4 px-1.5 py-1">
+        <div className="grid grid-cols-5 px-1 py-1">
           {MOBILE_TABS.map(({ to, shortLabel, icon: Icon, end }) => (
             <NavLink
               key={to}
               to={to}
               end={end}
               className={({ isActive }) =>
-                `flex min-h-[52px] flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1.5 text-[11px] font-bold transition ${
+                `flex min-h-[52px] flex-col items-center justify-center gap-0.5 rounded-xl px-0.5 py-1.5 text-[10.5px] font-bold transition ${
                   isActive ? 'bg-brand-50 text-brand-700' : 'text-ink-muted hover:text-ink'
                 }`
               }

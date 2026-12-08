@@ -124,7 +124,7 @@ export default function TextToSignPage() {
 
       <div className="grid gap-5 sm:gap-6 lg:grid-cols-12">
         {/* Chap ustun: Matn kiritish va tahlil */}
-        <div className="flex flex-col gap-5 lg:col-span-5">
+        <div className="flex min-w-0 flex-col gap-5 lg:col-span-5">
           <form onSubmit={handleTranslate} className="card p-4 sm:p-6">
             <label htmlFor="uzbek-matn" className="label text-sm sm:text-base">
               O‘zbek tilida matn kiriting
@@ -274,7 +274,7 @@ export default function TextToSignPage() {
         </div>
 
         {/* O'ng ustun: 3D Avatar va boshqaruv */}
-        <div ref={avatarSectionRef} className="scroll-mt-20 lg:col-span-7">
+        <div ref={avatarSectionRef} className="min-w-0 scroll-mt-20 lg:col-span-7">
           <div className="card overflow-hidden p-2.5 sm:p-4">
             <AvatarCanvas player={player} overlayText={activeWord} />
 
