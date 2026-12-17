@@ -268,9 +268,9 @@ export default function LearnPage() {
       {/* Yuqori sarlavha va umumiy o'zlashtirish ko'rsatkichi */}
       <div className="mb-5 flex flex-col gap-4 sm:mb-6 lg:flex-row lg:items-end lg:justify-between">
         <div>
-          <span className="badge bg-brand-50 text-brand-700">
-            <GraduationCap className="h-3.5 w-3.5" aria-hidden="true" />
-            Bosqichma-bosqich o‘quv kursi · Haqiqiy O‘zbek imo-ishora tili
+          <span className="glass-pill inline-flex max-w-full items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold text-brand-800">
+            <GraduationCap className="h-3.5 w-3.5 shrink-0 text-brand-600" aria-hidden="true" />
+            <span>Bosqichma-bosqich o‘quv kursi · Haqiqiy O‘zbek imo-ishora tili</span>
           </span>
           <h1 className="mt-2 section-title">Imo-ishoralarni o‘rganish</h1>
           <p className="mt-1 max-w-2xl text-sm text-ink-soft sm:text-base">
@@ -287,9 +287,9 @@ export default function LearnPage() {
                 {totalDone} / {totalReady} ({progressPct}%)
               </span>
             </div>
-            <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-slate-100">
+            <div className="glass-well mt-2 h-2.5 w-full overflow-hidden rounded-full">
               <div
-                className="h-full rounded-full bg-gradient-to-r from-brand-600 to-accent-500 transition-all duration-300"
+                className="h-full rounded-full bg-gradient-to-r from-brand-500 via-sky-500 to-accent-500 transition-all duration-300"
                 style={{ width: `${progressPct}%` }}
               />
             </div>
@@ -314,16 +314,16 @@ export default function LearnPage() {
               role="tab"
               aria-selected={isActive}
               onClick={() => handleSelectCategory(cat.id)}
-              className={`flex min-w-[132px] shrink-0 flex-col items-start gap-1.5 rounded-2xl border p-3 text-left transition sm:min-w-0 ${
+              className={`flex min-w-[132px] shrink-0 flex-col items-start gap-1.5 rounded-[22px] border p-3 text-left transition-all duration-200 sm:min-w-0 ${
                 isActive
-                  ? 'border-brand-500 bg-brand-50/90 text-brand-900 shadow-sm ring-2 ring-brand-200/70'
-                  : 'border-slate-200 bg-white text-ink-soft hover:border-brand-300 hover:bg-slate-50'
+                  ? 'glass-nav-active -translate-y-0.5 ring-2 ring-brand-400/40'
+                  : 'glass-tile text-ink-soft hover:-translate-y-0.5'
               }`}
             >
               <div className="flex w-full items-center justify-between gap-1">
                 <span
-                  className={`flex h-8 w-8 items-center justify-center rounded-xl ${
-                    isActive ? 'bg-brand-600 text-white' : 'bg-slate-100 text-brand-600'
+                  className={`flex h-8 w-8 items-center justify-center rounded-xl transition ${
+                    isActive ? 'glass-icon-brand text-white' : 'bg-white/75 text-brand-600 shadow-glass-sm'
                   }`}
                 >
                   <Icon className="h-4 w-4" aria-hidden="true" />
@@ -349,17 +349,17 @@ export default function LearnPage() {
             <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-1.5">
-                  <span className="badge bg-brand-50 text-brand-700">{activeCategory.title}</span>
-                  <span className="badge bg-slate-100 text-ink-soft">
+                  <span className="badge bg-brand-50/75 text-brand-800">{activeCategory.title}</span>
+                  <span className="badge bg-white/65 text-ink-soft">
                     Dars {lessonIndex + 1} / {activeCategory.lessons.length}
                   </span>
                   {activeLesson?.ready ? (
-                    <span className="badge bg-accent-50 text-accent-700">
+                    <span className="badge bg-accent-50/80 text-accent-800">
                       <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
                       Haqiqiy UzSL
                     </span>
                   ) : (
-                    <span className="badge bg-amber-50 text-amber-800">
+                    <span className="badge bg-amber-50/80 text-amber-900">
                       <Clock className="h-3.5 w-3.5" aria-hidden="true" />
                       Yozuv kutilmoqda
                     </span>
@@ -390,11 +390,7 @@ export default function LearnPage() {
                   <button
                     type="button"
                     onClick={() => toggleCompleted(activeLesson.id)}
-                    className={`btn-sm ${
-                      isDone
-                        ? 'border border-accent-600 bg-accent-600 text-white hover:bg-accent-700'
-                        : 'btn-secondary'
-                    }`}
+                    className={isDone ? 'btn-accent btn-sm' : 'btn-secondary btn-sm'}
                   >
                     <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
                     {isDone ? 'O‘rganildi' : 'O‘rgandim'}
@@ -455,7 +451,7 @@ export default function LearnPage() {
                 )}
 
                 {/* Ijro, Replay, Loop va Sekinlashtirish boshqaruvi */}
-                <div className="mt-4 space-y-3 rounded-2xl border border-slate-200/80 bg-slate-50/70 p-3 sm:p-4">
+                <div className="glass-well mt-4 space-y-3 rounded-[22px] p-3 sm:p-4">
                   <div className="flex items-center gap-3">
                     <input
                       type="range"
@@ -509,8 +505,8 @@ export default function LearnPage() {
                         aria-pressed={loop}
                         className={`btn btn-sm px-2.5 sm:px-3.5 ${
                           loop
-                            ? 'border border-brand-600 bg-brand-50 text-brand-700 hover:bg-brand-100'
-                            : 'border border-slate-200 bg-white text-ink hover:bg-slate-50'
+                            ? 'glass-nav-active text-brand-700'
+                            : 'btn-secondary'
                         }`}
                         title="To‘xtovsiz takrorlab ko‘rish"
                       >
@@ -525,7 +521,7 @@ export default function LearnPage() {
                         Tezlik:
                       </span>
                       <div
-                        className="grid grid-cols-5 gap-1 rounded-xl border border-slate-200 bg-white p-1 sm:flex"
+                        className="glass-segment grid grid-cols-5 gap-1 rounded-full p-1 sm:flex"
                         role="group"
                         aria-label="Harakat tezligini sekinlashtirish"
                       >
@@ -535,10 +531,10 @@ export default function LearnPage() {
                             type="button"
                             title={sp.hint}
                             onClick={() => player.setSpeed(sp.value)}
-                            className={`rounded-lg px-2 py-1.5 text-center text-xs font-bold transition ${
+                            className={`rounded-full px-2 py-1.5 text-center text-xs font-bold transition sm:px-2.5 ${
                               pState.speed === sp.value
-                                ? 'bg-brand-600 text-white shadow-sm'
-                                : 'text-ink-soft hover:bg-slate-100'
+                                ? 'glass-nav-active'
+                                : 'text-ink-soft hover:bg-white/50 hover:text-ink'
                             }`}
                           >
                             {sp.label}
@@ -550,8 +546,8 @@ export default function LearnPage() {
                 </div>
               </>
             ) : (
-              <div className="rounded-2xl border border-amber-200 bg-amber-50/70 p-6 text-center sm:p-8">
-                <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-amber-100 text-amber-700">
+              <div className="rounded-[22px] border border-amber-200/85 bg-amber-50/65 p-6 text-center shadow-[inset_0_1px_1px_rgba(255,255,255,0.85)] backdrop-blur-md sm:p-8">
+                <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full border border-white/80 bg-amber-100/85 text-amber-700 shadow-glass-sm">
                   <AlertCircle className="h-7 w-7" aria-hidden="true" />
                 </div>
                 <h3 className="mt-3 font-display text-lg font-bold text-amber-950">
@@ -576,7 +572,7 @@ export default function LearnPage() {
             )}
 
             {/* Qanday bajariladi (qisqa tushuntirish va misollar) */}
-            <div className="mt-4 rounded-2xl border border-brand-100 bg-brand-50/50 p-4">
+            <div className="glass-well mt-4 rounded-[22px] p-4">
               <h3 className="flex items-center gap-2 text-sm font-bold text-brand-900">
                 <MessageCircle className="h-4 w-4 text-brand-600" aria-hidden="true" />
                 Qanday bajariladi?
@@ -592,7 +588,7 @@ export default function LearnPage() {
               {activeLesson?.dialogue && (
                 <div className="mt-3 space-y-2 border-t border-brand-100 pt-3">
                   {activeLesson.dialogue.map((line, i) => (
-                    <div key={i} className="rounded-xl bg-white/90 px-3 py-2 text-sm">
+                    <div key={i} className="glass-tile rounded-2xl px-3.5 py-2 text-sm">
                       <span className="text-xs font-bold uppercase tracking-wide text-brand-600">
                         {line.speaker}:
                       </span>{' '}
@@ -613,7 +609,7 @@ export default function LearnPage() {
             </div>
 
             {/* Oldingi va Keyingi dars tugmalari */}
-            <div className="mt-5 grid grid-cols-2 gap-2.5 border-t border-slate-100 pt-4">
+            <div className="mt-5 grid grid-cols-2 gap-2.5 border-t border-white/65 pt-4">
               <button
                 type="button"
                 onClick={goPrev}
@@ -684,14 +680,14 @@ export default function LearnPage() {
                       key={lesson.id}
                       type="button"
                       onClick={() => handleSelectLesson(lesson.origIdx, { scroll: true })}
-                      className={`relative flex min-h-[48px] items-center justify-center rounded-xl border px-2 py-2 text-sm font-bold transition ${
+                      className={`relative flex min-h-[48px] items-center justify-center rounded-2xl border px-2 py-2 text-sm font-bold transition-all duration-150 ${
                         isSelected
-                          ? 'border-brand-600 bg-brand-600 text-white shadow-sm'
+                          ? 'border-brand-300/80 bg-brand-600 text-white shadow-glow'
                           : lesson.ready
                             ? done
-                              ? 'border-accent-300 bg-accent-50 text-accent-900 hover:border-accent-500'
-                              : 'border-slate-200 bg-white text-ink hover:border-brand-300 hover:bg-brand-50/40'
-                            : 'border-dashed border-amber-300 bg-amber-50/50 text-amber-800 hover:bg-amber-50'
+                              ? 'border-accent-300/80 bg-accent-50/75 text-accent-900 shadow-glass-sm hover:border-accent-500'
+                              : 'glass-tile text-ink hover:text-brand-700'
+                            : 'border-dashed border-amber-300/85 bg-amber-50/55 text-amber-900 backdrop-blur-sm hover:bg-amber-50/80'
                       }`}
                     >
                       <span className="truncate">{lesson.title}</span>
@@ -718,12 +714,12 @@ export default function LearnPage() {
                       key={lesson.id}
                       type="button"
                       onClick={() => handleSelectLesson(lesson.origIdx, { scroll: true })}
-                      className={`flex w-full items-center justify-between gap-2.5 rounded-2xl border p-3 text-left transition ${
+                      className={`flex w-full items-center justify-between gap-2.5 rounded-2xl border p-3 text-left transition-all duration-150 ${
                         isSelected
-                          ? 'border-brand-500 bg-brand-50/80 shadow-sm'
+                          ? 'glass-nav-active ring-1 ring-brand-300/70'
                           : lesson.ready
-                            ? 'border-slate-200 bg-white hover:border-brand-200 hover:bg-slate-50'
-                            : 'border-dashed border-amber-300 bg-amber-50/40 hover:bg-amber-50'
+                            ? 'glass-tile'
+                            : 'border-dashed border-amber-300/85 bg-amber-50/50 backdrop-blur-sm hover:bg-amber-50/75'
                       }`}
                     >
                       <div className="min-w-0 flex-1">
@@ -759,7 +755,7 @@ export default function LearnPage() {
           </aside>
 
           {/* O'rgangandan so'ng jonli amaliyot bloki */}
-          <div className="card bg-gradient-to-br from-brand-950 via-brand-900 to-slate-900 p-5 text-white">
+          <div className="glass-dark p-5 text-white sm:p-6">
             <h3 className="font-display text-base font-bold sm:text-lg">
               O‘rganganingizni kamerada sinab ko‘ring!
             </h3>
@@ -768,13 +764,13 @@ export default function LearnPage() {
               to‘g‘ri bajarganingizni real vaqtda aniqlab beradi.
             </p>
             <div className="mt-4 flex flex-wrap gap-2">
-              <Link to="/kamera" className="btn btn-sm bg-white text-brand-900 hover:bg-brand-50">
+              <Link to="/kamera" className="btn-glass-light btn-sm">
                 <Camera className="h-4 w-4" aria-hidden="true" />
                 Kamerada mashq qilish
               </Link>
               <Link
                 to="/matn"
-                className="btn btn-sm border border-white/25 bg-white/10 text-white hover:bg-white/20"
+                className="btn btn-sm border border-white/25 bg-white/15 text-white backdrop-blur-md hover:bg-white/25"
               >
                 <BookOpen className="h-4 w-4" aria-hidden="true" />
                 Gap tuzib sinash

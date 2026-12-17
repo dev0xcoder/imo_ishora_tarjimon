@@ -210,7 +210,7 @@ export default function CameraTranslatePage() {
     <div className="container-page py-5 sm:py-8 lg:py-10">
       <div className="mb-5 flex flex-col gap-4 sm:mb-6 lg:flex-row lg:items-end lg:justify-between">
         <div>
-          <span className="badge bg-brand-50 text-brand-700">
+          <span className="glass-pill inline-flex items-center rounded-full px-3.5 py-1 text-xs font-semibold text-brand-800">
             1-yo‘nalish · Real vaqt · {modelInfo?.num_signs || 119} ta ishora tayyor
           </span>
           <h1 className="mt-2 section-title">Imo-ishoradan o‘zbek tiliga tarjima</h1>
@@ -221,7 +221,7 @@ export default function CameraTranslatePage() {
 
         {/* Tanib olish rejimi: So'zlar yoki Daktil alifbosi */}
         <div
-          className="grid w-full grid-cols-2 rounded-2xl border border-slate-200 bg-white p-1 shadow-sm sm:inline-flex sm:w-auto sm:p-1.5"
+          className="glass-segment grid w-full grid-cols-2 rounded-full p-1 sm:inline-flex sm:w-auto sm:p-1.5"
           role="tablist"
           aria-label="Tanib olish rejimi"
         >
@@ -230,8 +230,8 @@ export default function CameraTranslatePage() {
             role="tab"
             aria-selected={mode === 'words'}
             onClick={() => setMode('words')}
-            className={`inline-flex items-center justify-center gap-1.5 rounded-xl px-2.5 py-2.5 text-xs font-bold transition sm:gap-2 sm:px-4 sm:text-sm ${
-              mode === 'words' ? 'bg-brand-600 text-white shadow-sm' : 'text-ink-soft hover:bg-slate-50'
+            className={`inline-flex items-center justify-center gap-1.5 rounded-full px-3 py-2 text-xs font-bold transition-all duration-200 sm:gap-2 sm:px-4 sm:text-sm ${
+              mode === 'words' ? 'glass-nav-active' : 'text-ink-soft hover:bg-white/45 hover:text-ink'
             }`}
           >
             <Hand className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -242,8 +242,8 @@ export default function CameraTranslatePage() {
             role="tab"
             aria-selected={mode === 'dactyl'}
             onClick={() => setMode('dactyl')}
-            className={`inline-flex items-center justify-center gap-1.5 rounded-xl px-2.5 py-2.5 text-xs font-bold transition sm:gap-2 sm:px-4 sm:text-sm ${
-              mode === 'dactyl' ? 'bg-accent-600 text-white shadow-sm' : 'text-ink-soft hover:bg-slate-50'
+            className={`inline-flex items-center justify-center gap-1.5 rounded-full px-3 py-2 text-xs font-bold transition-all duration-200 sm:gap-2 sm:px-4 sm:text-sm ${
+              mode === 'dactyl' ? 'glass-nav-active text-accent-700' : 'text-ink-soft hover:bg-white/45 hover:text-ink'
             }`}
           >
             <Keyboard className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -274,7 +274,7 @@ export default function CameraTranslatePage() {
             statusBadge={stateBadge}
             overlay={
               liveHint?.status === 'recognized' && (
-                <div className="pointer-events-none absolute bottom-3 left-1/2 max-w-[calc(100%-1.5rem)] -translate-x-1/2 truncate rounded-2xl bg-black/75 px-3.5 py-2 text-center text-white shadow-lg backdrop-blur sm:bottom-4 sm:px-5 sm:py-2.5">
+                <div className="glass-dark-pill pointer-events-none absolute bottom-3 left-1/2 max-w-[calc(100%-1.5rem)] -translate-x-1/2 truncate rounded-full px-4 py-2 text-center text-white sm:bottom-4 sm:px-6 sm:py-2.5">
                   <span className="text-[11px] uppercase tracking-wider text-brand-300 sm:text-xs">
                     {liveHint.provisional ? 'Taxminiy:' : 'Aniqlandi:'}
                   </span>{' '}
@@ -296,14 +296,14 @@ export default function CameraTranslatePage() {
                 <h2 id="tarjima-sarlavha" className="font-display text-lg font-bold sm:text-xl">
                   Real vaqt tarjima oynasi
                 </h2>
-                <span className="badge bg-slate-100 text-ink-soft">
+                <span className="badge bg-white/65 text-ink-soft">
                   {mode === 'dactyl' ? 'Daktil rejimi' : 'So‘z va iboralar'}
                 </span>
               </div>
 
               <div
                 aria-live="polite"
-                className="mt-3.5 min-h-[120px] rounded-2xl border border-slate-200 bg-slate-50/70 p-4 sm:mt-4 sm:min-h-[155px] sm:p-5"
+                className="glass-well mt-3.5 min-h-[120px] rounded-[22px] p-4 sm:mt-4 sm:min-h-[155px] sm:p-5"
               >
                 {sentence ? (
                   <p className="break-words text-xl font-bold leading-snug text-ink sm:text-2xl">{sentence}</p>
@@ -357,7 +357,7 @@ export default function CameraTranslatePage() {
                       key={c.sign_id}
                       type="button"
                       onClick={() => appendRecognized(c.word)}
-                      className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 font-semibold text-ink hover:border-brand-400 hover:text-brand-700"
+                      className="glass-tile rounded-full px-3 py-1 font-semibold text-ink transition hover:text-brand-700"
                       title="Bosib matnga qo‘shish"
                     >
                       + {c.word}
@@ -379,7 +379,7 @@ export default function CameraTranslatePage() {
                   <select
                     value={voice}
                     onChange={(e) => setVoice(e.target.value)}
-                    className="min-w-0 flex-1 rounded-xl border border-slate-200 bg-white px-3 py-2 font-semibold text-ink sm:flex-none sm:py-1.5"
+                    className="input min-w-0 flex-1 rounded-full py-2 font-semibold sm:w-auto sm:flex-none sm:py-1.5"
                     aria-label="O‘zbek ovozini tanlash"
                   >
                     <option value="ayol">Madina (ayol ovozi)</option>
@@ -399,14 +399,14 @@ export default function CameraTranslatePage() {
             </div>
 
             {/* Boshqaruv tugmalari */}
-            <div className="mt-5 space-y-2.5 border-t border-slate-100 pt-4">
+            <div className="mt-5 space-y-2.5 border-t border-white/65 pt-4">
               <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-                <button type="button" onClick={handleSpeak} disabled={!sentence} className="btn-primary">
-                  {speaking ? <Square className="h-5 w-5" /> : <Volume2 className="h-5 w-5" />}
+                <button type="button" onClick={handleSpeak} disabled={!sentence} className="btn-primary whitespace-nowrap px-3.5 text-sm">
+                  {speaking ? <Square className="h-4 w-4 shrink-0" /> : <Volume2 className="h-4 w-4 shrink-0" />}
                   {speaking ? 'To‘xtatish' : 'Ovoz chiqarib o‘qish'}
                 </button>
-                <button type="button" onClick={handleCopy} disabled={!sentence} className="btn-secondary">
-                  {copied ? <Check className="h-5 w-5 text-accent-600" /> : <Copy className="h-5 w-5" />}
+                <button type="button" onClick={handleCopy} disabled={!sentence} className="btn-secondary whitespace-nowrap px-3.5 text-sm">
+                  {copied ? <Check className="h-4 w-4 shrink-0 text-accent-600" /> : <Copy className="h-4 w-4 shrink-0" />}
                   {copied ? 'Nusxalandi!' : 'Matnni nusxalash'}
                 </button>
               </div>
@@ -480,7 +480,7 @@ export default function CameraTranslatePage() {
               <p className="font-bold text-ink-soft">So‘zlar, iboralar, savollar va sonlar ({wordSigns.length} ta):</p>
               <div className="mt-2 flex flex-wrap gap-1.5">
                 {wordSigns.map((s) => (
-                  <span key={s.id} className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-ink" title={s.description}>
+                  <span key={s.id} className="glass-tile rounded-full px-3 py-1 text-xs font-medium text-ink" title={s.description}>
                     {s.word}
                   </span>
                 ))}
@@ -490,7 +490,7 @@ export default function CameraTranslatePage() {
               <p className="font-bold text-ink-soft">O‘zbek daktil alifbosi ({dactylSigns.length} ta harf):</p>
               <div className="mt-2 flex flex-wrap gap-1.5">
                 {dactylSigns.map((s) => (
-                  <span key={s.id} className="rounded-lg border border-accent-200 bg-accent-50 px-2.5 py-1 text-xs font-bold text-accent-900">
+                  <span key={s.id} className="rounded-full border border-accent-200/80 bg-accent-50/75 px-3 py-1 text-xs font-bold text-accent-900 backdrop-blur-sm">
                     {s.word}
                   </span>
                 ))}

@@ -55,14 +55,14 @@ export default function HistoryDrawer({ open, onClose, onSelectTextToSign }) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex justify-end bg-slate-900/50 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex justify-end bg-slate-950/30 backdrop-blur-md sm:p-3"
       role="dialog"
       aria-modal="true"
       aria-label="Tarjima tarixi"
       onClick={(e) => e.target === e.currentTarget && onClose()}
     >
-      <div className="flex h-full w-full max-w-lg flex-col bg-white shadow-2xl">
-        <div className="flex items-center justify-between border-b border-slate-200 px-4 py-3.5 sm:px-6 sm:py-4">
+      <div className="glass-sheet flex h-full w-full max-w-lg flex-col overflow-hidden sm:rounded-[30px]">
+        <div className="flex items-center justify-between border-b border-white/65 px-4 py-3.5 sm:px-6 sm:py-4">
           <div className="flex items-center gap-2.5">
             <History className="h-5 w-5 text-brand-600 sm:h-6 sm:w-6" aria-hidden="true" />
             <h2 className="font-display text-lg font-bold sm:text-xl">Tarjima tarixi</h2>
@@ -72,25 +72,27 @@ export default function HistoryDrawer({ open, onClose, onSelectTextToSign }) {
           </button>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 px-4 py-3 sm:px-6">
-          {[
-            ['', 'Barchasi'],
-            ['sign_to_text', 'Kamera → Matn'],
-            ['text_to_sign', 'Matn → Avatar'],
-          ].map(([val, label]) => (
-            <button
-              key={val}
-              type="button"
-              onClick={() => setFilter(val)}
-              className={`btn-sm rounded-xl font-semibold ${
-                filter === val ? 'bg-brand-600 text-white' : 'bg-slate-100 text-ink-soft hover:bg-slate-200'
-              }`}
-            >
-              {label}
-            </button>
-          ))}
+        <div className="flex flex-wrap items-center gap-2 border-b border-white/55 px-4 py-3 sm:px-6">
+          <div className="glass-segment inline-flex flex-wrap items-center gap-1 rounded-full p-1">
+            {[
+              ['', 'Barchasi'],
+              ['sign_to_text', 'Kamera → Matn'],
+              ['text_to_sign', 'Matn → Avatar'],
+            ].map(([val, label]) => (
+              <button
+                key={val}
+                type="button"
+                onClick={() => setFilter(val)}
+                className={`rounded-full px-3 py-1.5 text-xs font-semibold transition sm:text-sm ${
+                  filter === val ? 'glass-nav-active' : 'text-ink-soft hover:bg-white/45 hover:text-ink'
+                }`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
           {items.length > 0 && (
-            <button type="button" onClick={handleClear} className="btn-sm ml-auto text-red-600 hover:bg-red-50">
+            <button type="button" onClick={handleClear} className="btn-ghost btn-sm ml-auto text-red-600 hover:bg-red-50/70">
               <Trash2 className="h-4 w-4" /> Tozalash
             </button>
           )}
@@ -99,7 +101,7 @@ export default function HistoryDrawer({ open, onClose, onSelectTextToSign }) {
         <div className="flex-1 space-y-3 overflow-y-auto p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] sm:p-6">
           {loading && <p className="text-center text-ink-muted">Yuklanmoqda…</p>}
           {!loading && items.length === 0 && (
-            <div className="rounded-2xl border border-dashed border-slate-200 p-8 text-center text-ink-muted">
+            <div className="glass-well rounded-3xl border-dashed p-8 text-center text-ink-muted">
               Hozircha tarjimalar saqlanmagan.
             </div>
           )}
@@ -107,9 +109,9 @@ export default function HistoryDrawer({ open, onClose, onSelectTextToSign }) {
             const isSignToText = it.direction === 'sign_to_text'
             const mainText = isSignToText ? it.output : it.input
             return (
-              <div key={it.id} className="rounded-2xl border border-slate-200 p-3.5 transition hover:border-brand-200 sm:p-4">
+              <div key={it.id} className="glass-tile rounded-[22px] p-3.5 transition sm:p-4">
                 <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-xs text-ink-muted">
-                  <span className={`badge ${isSignToText ? 'bg-brand-50 text-brand-700' : 'bg-accent-50 text-accent-700'}`}>
+                  <span className={`badge ${isSignToText ? 'bg-brand-50/75 text-brand-700' : 'bg-accent-50/75 text-accent-700'}`}>
                     {isSignToText ? 'Kamera → Matn' : 'Matn → 3D Avatar'}
                   </span>
                   <time className="text-[11px]">{new Date(it.created_at).toLocaleString('uz-UZ')}</time>

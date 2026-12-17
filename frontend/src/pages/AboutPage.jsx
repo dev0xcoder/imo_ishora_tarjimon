@@ -38,7 +38,7 @@ export default function AboutPage() {
   return (
     <div className="container-page py-7 sm:py-12 lg:py-14">
       <div className="mx-auto max-w-3xl text-center">
-        <span className="badge bg-brand-50 text-brand-700">Biz haqimizda</span>
+        <span className="glass-pill inline-flex items-center rounded-full px-4 py-1.5 text-xs font-semibold text-brand-800 sm:text-sm">Biz haqimizda</span>
         <h1 className="mt-3 font-display text-2xl font-extrabold leading-tight tracking-tight text-ink sm:text-4xl lg:text-5xl">
           Har bir inson o‘z ona tilida tushunilishga haqli
         </h1>
@@ -50,8 +50,8 @@ export default function AboutPage() {
 
       <div className="mt-8 grid gap-4 sm:mt-12 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
         {FEATURES.map(({ icon: Icon, title, desc }) => (
-          <div key={title} className="card p-5 sm:p-6">
-            <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-brand-50 text-brand-600 sm:h-12 sm:w-12">
+          <div key={title} className="card p-5 transition-all duration-300 hover:-translate-y-1 hover:shadow-glass sm:p-6">
+            <span className="glass-icon-brand flex h-11 w-11 items-center justify-center rounded-2xl text-white sm:h-12 sm:w-12">
               <Icon className="h-5 w-5 sm:h-6 sm:w-6" aria-hidden="true" />
             </span>
             <h2 className="mt-4 font-display text-lg font-bold text-ink sm:text-xl">{title}</h2>

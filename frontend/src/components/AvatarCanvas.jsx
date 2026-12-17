@@ -70,25 +70,25 @@ export default function AvatarCanvas({ player, overlayText = '', defaultView = '
   }
 
   return (
-    <div className={`relative aspect-[4/4.2] w-full overflow-hidden rounded-2xl bg-slate-950 sm:aspect-[4/3] sm:rounded-3xl ${className}`}>
+    <div className={`relative aspect-[4/4.2] w-full overflow-hidden rounded-[20px] bg-slate-950 ring-1 ring-white/25 shadow-[inset_0_1px_1px_rgba(255,255,255,0.28),0_20px_44px_-18px_rgba(8,18,44,0.48)] sm:aspect-[4/3] sm:rounded-[24px] ${className}`}>
       <div ref={hostRef} className="h-full w-full" role="img" aria-label="3D imo-ishora avatari oynasi" />
 
       {!modelReady && !loadError && (
-        <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-2 bg-slate-950/75 text-slate-200 backdrop-blur-sm">
+        <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-2 bg-slate-950/70 text-slate-200 backdrop-blur-md">
           <Loader2 className="h-7 w-7 animate-spin text-sky-400" aria-hidden="true" />
           <span className="text-xs font-semibold tracking-wide">3D avatar yuklanmoqda…</span>
         </div>
       )}
 
       {loadError && (
-        <div className="absolute inset-0 flex items-center justify-center bg-slate-950/85 p-6 text-center text-sm font-medium text-red-200">
+        <div className="absolute inset-0 flex items-center justify-center bg-slate-950/85 p-6 text-center text-sm font-medium text-red-200 backdrop-blur-md">
           3D avatarni yuklab bo‘lmadi. Sahifani yangilab qayta urinib ko‘ring.
         </div>
       )}
 
       {/* Kamera rakursini tanlash paneli */}
       <div
-        className="absolute left-2 right-2 top-2 grid grid-cols-3 items-center gap-1 rounded-2xl border border-white/15 bg-slate-900/75 p-1 shadow-lg backdrop-blur-md sm:left-3 sm:right-auto sm:top-3 sm:flex sm:flex-wrap"
+        className="glass-dark-pill absolute left-2 right-2 top-2 grid grid-cols-3 items-center gap-1 rounded-full p-1 sm:left-3 sm:right-auto sm:top-3 sm:flex sm:flex-wrap"
         role="group"
         aria-label="3D kamera rakursi"
       >
@@ -100,10 +100,10 @@ export default function AvatarCanvas({ player, overlayText = '', defaultView = '
               type="button"
               title={title}
               onClick={() => handleSelectView(id)}
-              className={`inline-flex items-center justify-center gap-1 rounded-xl px-2 py-1.5 text-[11px] font-semibold transition sm:gap-1.5 sm:px-2.5 sm:text-xs ${
+              className={`inline-flex items-center justify-center gap-1 rounded-full px-2 py-1.5 text-[11px] font-semibold transition-all duration-200 sm:gap-1 sm:px-2.5 sm:text-[11.5px] ${
                 active
-                  ? 'bg-sky-500 text-white shadow-sm'
-                  : 'text-slate-200 hover:bg-white/10 hover:text-white'
+                  ? 'bg-white/25 text-white shadow-[inset_0_1px_1px_rgba(255,255,255,0.48),0_4px_12px_rgba(14,165,233,0.35)] ring-1 ring-white/40'
+                  : 'text-slate-200/90 hover:bg-white/10 hover:text-white'
               }`}
             >
               <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
@@ -115,14 +115,14 @@ export default function AvatarCanvas({ player, overlayText = '', defaultView = '
       </div>
 
       {/* Boshqaruv maslahati */}
-      <div className="pointer-events-none absolute right-3 top-3 hidden rounded-xl border border-white/10 bg-slate-900/60 px-2.5 py-1 text-[11px] font-medium text-slate-300 backdrop-blur sm:block">
+      <div className="glass-dark-pill pointer-events-none absolute right-3 top-3 hidden rounded-full px-3 py-1.5 text-[11px] font-medium text-slate-200 sm:block">
         360° surib aylantiring · g‘ildirak = zoom
       </div>
 
       {overlayText && (
         <div
           aria-live="polite"
-          className="pointer-events-none absolute bottom-3 left-1/2 max-w-[calc(100%-1.5rem)] -translate-x-1/2 truncate rounded-2xl border border-white/15 bg-slate-900/80 px-3.5 py-1.5 text-center text-sm font-bold text-white shadow-xl backdrop-blur-md sm:bottom-4 sm:px-5 sm:py-2.5 sm:text-lg"
+          className="glass-dark-pill pointer-events-none absolute bottom-3 left-1/2 max-w-[calc(100%-1.5rem)] -translate-x-1/2 truncate rounded-full px-4 py-1.5 text-center text-sm font-bold text-white sm:bottom-4 sm:px-6 sm:py-2.5 sm:text-lg"
         >
           {overlayText}
         </div>

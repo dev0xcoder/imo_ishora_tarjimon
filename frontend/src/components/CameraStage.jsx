@@ -101,7 +101,7 @@ export default function CameraStage({ onFrame, onActiveChange, overlay, statusBa
 
   return (
     <div className={`card overflow-hidden ${className}`}>
-      <div className="relative aspect-[4/4.6] min-h-[290px] w-full bg-slate-900 sm:aspect-[4/3]">
+      <div className="relative aspect-[4/4.6] min-h-[290px] w-full bg-slate-950 sm:aspect-[4/3]">
         <video
           ref={cam.videoRef}
           className={`absolute inset-0 h-full w-full object-cover ${mirrored ? 'mirror' : ''}`}
@@ -116,8 +116,8 @@ export default function CameraStage({ onFrame, onActiveChange, overlay, statusBa
         />
 
         {cam.status !== 'on' && (
-          <div className="absolute inset-0 flex flex-col items-center justify-center gap-3.5 bg-gradient-to-br from-slate-900 via-slate-800 to-brand-950 p-5 text-center text-white sm:gap-4 sm:p-6">
-            <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-white/10 ring-1 ring-white/20 sm:h-20 sm:w-20 sm:rounded-3xl">
+          <div className="absolute inset-0 flex flex-col items-center justify-center gap-3.5 bg-[radial-gradient(circle_at_20%_15%,rgba(56,139,253,0.34),transparent_52%),radial-gradient(circle_at_85%_85%,rgba(20,190,130,0.26),transparent_52%),linear-gradient(155deg,#0f1c3a_0%,#0b1326_58%,#091020_100%)] p-5 text-center text-white sm:gap-4 sm:p-6">
+            <div className="flex h-16 w-16 items-center justify-center rounded-full border border-white/25 bg-white/15 shadow-[inset_0_1.5px_1px_rgba(255,255,255,0.38),0_14px_32px_rgba(0,0,0,0.35)] backdrop-blur-xl sm:h-20 sm:w-20">
               {cam.status === 'requesting' ? <Loader2 className="h-7 w-7 animate-spin sm:h-9 sm:w-9" /> : <Video className="h-7 w-7 sm:h-9 sm:w-9" />}
             </div>
             {cam.status === 'error' ? (
@@ -153,7 +153,7 @@ export default function CameraStage({ onFrame, onActiveChange, overlay, statusBa
         {active && (
           <>
             <div className="absolute left-2.5 right-2.5 top-2.5 flex flex-wrap items-center gap-1.5 sm:left-3 sm:right-auto sm:top-3 sm:gap-2">
-              <span className="badge bg-black/55 text-white backdrop-blur">
+              <span className="glass-dark-pill badge border-white/25 text-white">
                 <span className="h-2 w-2 rounded-full bg-red-500 animate-pulse" aria-hidden="true" /> Jonli · {fps} FPS
               </span>
               {statusBadge}
@@ -163,7 +163,7 @@ export default function CameraStage({ onFrame, onActiveChange, overlay, statusBa
         )}
       </div>
 
-      <div className="flex flex-wrap items-center gap-2 border-t border-slate-100 p-3">
+      <div className="flex flex-wrap items-center gap-2 border-t border-white/60 p-3 sm:p-3.5">
         {cam.status === 'on' ? (
           <button type="button" className="btn-danger flex-1 sm:flex-none" onClick={cam.stop}>
             <CameraOff className="h-5 w-5 shrink-0" aria-hidden="true" /> Kamerani o‘chirish

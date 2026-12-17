@@ -230,14 +230,14 @@ export default function DictionaryPage() {
       {/* Sarlavha va dataset amallari */}
       <div className="mb-5 flex flex-col gap-4 sm:mb-6 lg:flex-row lg:items-end lg:justify-between">
         <div>
-          <span className="badge bg-brand-50 text-brand-700">AI Dataset va Model Studiyasi</span>
+          <span className="glass-pill inline-flex items-center rounded-full px-3.5 py-1 text-xs font-semibold text-brand-800">AI Dataset va Model Studiyasi</span>
           <h1 className="mt-2 section-title">O‘zbek imo-ishoralari lug‘ati va o‘qitish</h1>
           <p className="mt-1 max-w-2xl text-sm text-ink-soft sm:text-base">
             Yangi o‘zbek imo-ishoralarini qo‘shing, kamera orqali 5+ tadan namuna yozib oling va tizim aniqligini oshiring.
           </p>
         </div>
 
-        <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:flex-wrap sm:items-center">
+        <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:flex-wrap sm:items-center lg:shrink-0 lg:justify-end">
           <button
             type="button"
             onClick={async () => {
@@ -390,10 +390,10 @@ export default function DictionaryPage() {
                   key={st.word}
                   type="button"
                   onClick={() => handleQuickStarter(st)}
-                  className={`rounded-xl border px-2.5 py-1.5 text-xs font-semibold transition ${
+                  className={`rounded-full border px-3 py-1.5 text-xs font-semibold transition ${
                     st.sample_count > 0
-                      ? 'border-accent-300 bg-accent-50 text-accent-800'
-                      : 'border-slate-200 bg-slate-50 text-ink-soft hover:border-brand-300 hover:text-brand-700'
+                      ? 'border-accent-300/80 bg-accent-50/75 text-accent-900 backdrop-blur-sm'
+                      : 'glass-tile text-ink-soft hover:text-brand-700'
                   }`}
                 >
                   {st.word} {st.sample_count > 0 ? `(${st.sample_count})` : '+'}
@@ -418,7 +418,7 @@ export default function DictionaryPage() {
               <select
                 value={catFilter}
                 onChange={(e) => setCatFilter(e.target.value)}
-                className="rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm font-medium sm:rounded-2xl"
+                className="input w-full py-2.5 text-sm font-medium sm:w-auto"
                 aria-label="Toifa bo‘yicha saralash"
               >
                 <option value="">Barcha toifalar</option>
@@ -441,8 +441,8 @@ export default function DictionaryPage() {
                   onKeyDown={(e) => e.key === 'Enter' && selectSign(s, { scrollToStudio: true })}
                   className={`flex cursor-pointer items-center justify-between gap-2 rounded-2xl border p-3 transition sm:p-3.5 ${
                     selected?.id === s.id
-                      ? 'border-brand-500 bg-brand-50/70'
-                      : 'border-slate-200 hover:border-brand-200 hover:bg-slate-50'
+                      ? 'glass-nav-active ring-1 ring-brand-300/70'
+                      : 'glass-tile'
                   }`}
                 >
                   <div className="min-w-0 flex-1">
@@ -451,7 +451,7 @@ export default function DictionaryPage() {
                       {!!s.verified && (
                         <ShieldCheck className="h-4 w-4 shrink-0 text-accent-600" title="Mutaxassis tasdiqlagan" />
                       )}
-                      <span className="badge bg-slate-100 text-ink-muted">{CATEGORY_LABELS[s.category] || s.category}</span>
+                      <span className="badge bg-white/70 text-ink-muted">{CATEGORY_LABELS[s.category] || s.category}</span>
                     </div>
                     <p className="mt-0.5 text-xs text-ink-muted">
                       Namunalar: <strong className={s.sample_count >= 5 ? 'text-accent-700' : 'text-amber-600'}>{s.sample_count} ta</strong>
@@ -502,12 +502,12 @@ export default function DictionaryPage() {
                     <h2 className="break-words font-display text-xl font-extrabold text-ink sm:text-2xl">«{selected.word}»</h2>
                     {selected.description && <p className="text-sm text-ink-soft">{selected.description}</p>}
                   </div>
-                  <div className="grid w-full grid-cols-2 rounded-2xl border border-slate-200 bg-slate-50 p-1 sm:flex sm:w-auto">
+                  <div className="glass-segment grid w-full grid-cols-2 rounded-full p-1 sm:flex sm:w-auto">
                     <button
                       type="button"
                       onClick={() => setTab('record')}
-                      className={`rounded-xl px-2.5 py-2 text-center text-xs font-bold sm:px-4 sm:text-sm ${
-                        tab === 'record' ? 'bg-brand-600 text-white' : 'text-ink-soft'
+                      className={`rounded-full px-3 py-2 text-center text-xs font-bold transition sm:px-4 sm:text-sm ${
+                        tab === 'record' ? 'glass-nav-active' : 'text-ink-soft hover:bg-white/45 hover:text-ink'
                       }`}
                     >
                       Kamera orqali yozish
@@ -516,8 +516,8 @@ export default function DictionaryPage() {
                       type="button"
                       onClick={() => handlePreviewSign(selected.id)}
                       disabled={!samples.length}
-                      className={`rounded-xl px-2.5 py-2 text-center text-xs font-bold disabled:opacity-40 sm:px-4 sm:text-sm ${
-                        tab === 'preview' ? 'bg-brand-600 text-white' : 'text-ink-soft'
+                      className={`rounded-full px-3 py-2 text-center text-xs font-bold transition disabled:opacity-40 sm:px-4 sm:text-sm ${
+                        tab === 'preview' ? 'glass-nav-active' : 'text-ink-soft hover:bg-white/45 hover:text-ink'
                       }`}
                     >
                       3D avatarda ko‘rish
@@ -580,7 +580,7 @@ export default function DictionaryPage() {
                 )}
 
                 {/* Yozilgan namunalar ro'yxati */}
-                <div className="mt-6 border-t border-slate-100 pt-4">
+                <div className="mt-6 border-t border-white/65 pt-4">
                   <h3 className="text-sm font-bold text-ink">
                     Yozilgan namunalar ({samples.length} ta)
                   </h3>
@@ -591,7 +591,7 @@ export default function DictionaryPage() {
                   ) : (
                     <div className="mt-3 flex flex-wrap gap-2">
                       {samples.map((m, idx) => (
-                        <span key={m.id} className="chip border-slate-200 bg-slate-50 text-xs">
+                        <span key={m.id} className="glass-tile chip text-xs">
                           <CheckCircle2 className="h-3.5 w-3.5 text-accent-600" />
                           #{idx + 1} · {m.frame_count} kadr ({Math.round(m.fps)} FPS)
                           <button

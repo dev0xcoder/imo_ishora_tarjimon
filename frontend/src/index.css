@@ -5,6 +5,27 @@
 :root {
   --font-scale: 1;
   color-scheme: light;
+
+  /* Liquid Glass optik o'zgaruvchilari */
+  --lg-surface: linear-gradient(
+    148deg,
+    rgba(255, 255, 255, 0.72) 0%,
+    rgba(255, 255, 255, 0.44) 48%,
+    rgba(238, 246, 255, 0.56) 100%
+  );
+  --lg-surface-strong: linear-gradient(
+    160deg,
+    rgba(255, 255, 255, 0.80) 0%,
+    rgba(248, 252, 255, 0.58) 52%,
+    rgba(238, 246, 255, 0.68) 100%
+  );
+  --lg-surface-well: linear-gradient(
+    180deg,
+    rgba(226, 238, 252, 0.42) 0%,
+    rgba(255, 255, 255, 0.46) 100%
+  );
+  --lg-border: rgba(255, 255, 255, 0.82);
+  --lg-border-subtle: rgba(255, 255, 255, 0.62);
 }
 
 html {
@@ -12,12 +33,20 @@ html {
   -webkit-tap-highlight-color: transparent;
   scroll-behavior: smooth;
   overflow-x: clip;
+  background-color: #e6f0ff;
 }
 
 body {
-  @apply bg-slate-50 text-ink antialiased font-sans;
+  @apply text-ink antialiased font-sans;
   min-height: 100dvh;
   overflow-x: clip;
+  background:
+    radial-gradient(120% 85% at 8% -5%, rgba(96, 165, 250, 0.34) 0%, rgba(96, 165, 250, 0) 56%),
+    radial-gradient(95% 80% at 94% 4%, rgba(52, 211, 153, 0.30) 0%, rgba(52, 211, 153, 0) 54%),
+    radial-gradient(90% 85% at 78% 92%, rgba(56, 189, 248, 0.28) 0%, rgba(56, 189, 248, 0) 58%),
+    radial-gradient(85% 75% at 12% 88%, rgba(129, 140, 248, 0.24) 0%, rgba(129, 140, 248, 0) 56%),
+    linear-gradient(165deg, #e7f0ff 0%, #eff7fb 46%, #e8f1fb 100%);
+  background-attachment: fixed;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -33,72 +62,591 @@ body {
 :focus-visible {
   outline: 3px solid theme('colors.brand.500');
   outline-offset: 2px;
-  border-radius: 10px;
 }
 
-/* Yuqori kontrast rejimi */
-html.high-contrast body { @apply bg-white text-black; }
-html.high-contrast .card { @apply border-2 border-black shadow-none; }
-html.high-contrast .btn-primary { @apply bg-black text-white border-2 border-black; }
-html.high-contrast .btn-secondary { @apply bg-white text-black border-2 border-black; }
-html.high-contrast .text-ink-muted, html.high-contrast .text-ink-soft { @apply text-black; }
+/* Yorug' muhitda sekin suzuvchi Liquid Glass fon nurlari */
+.liquid-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.liquid-orb {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(72px);
+  will-change: transform;
+  opacity: 0.9;
+}
+
+.liquid-orb-1 {
+  top: -14%;
+  left: -8%;
+  width: clamp(320px, 46vw, 680px);
+  height: clamp(320px, 46vw, 680px);
+  background: radial-gradient(circle at 38% 38%, rgba(59, 130, 246, 0.44), rgba(14, 165, 233, 0.18) 55%, transparent 74%);
+}
+
+.liquid-orb-2 {
+  top: -10%;
+  right: -10%;
+  width: clamp(300px, 44vw, 640px);
+  height: clamp(300px, 44vw, 640px);
+  background: radial-gradient(circle at 60% 36%, rgba(20, 200, 140, 0.40), rgba(56, 189, 248, 0.16) 55%, transparent 74%);
+}
+
+.liquid-orb-3 {
+  top: 40%;
+  left: 34%;
+  width: clamp(280px, 38vw, 560px);
+  height: clamp(280px, 38vw, 560px);
+  background: radial-gradient(circle at 50% 50%, rgba(167, 139, 250, 0.22), rgba(96, 165, 250, 0.12) 55%, transparent 75%);
+}
+
+.liquid-orb-4 {
+  bottom: -16%;
+  right: 8%;
+  width: clamp(300px, 42vw, 620px);
+  height: clamp(300px, 42vw, 620px);
+  background: radial-gradient(circle at 48% 52%, rgba(45, 212, 191, 0.34), rgba(59, 130, 246, 0.14) 55%, transparent 74%);
+}
+
+.liquid-sheen-veil {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(120deg, rgba(255, 255, 255, 0.34) 0%, rgba(255, 255, 255, 0) 36%, rgba(255, 255, 255, 0.22) 68%, rgba(255, 255, 255, 0) 100%);
+}
+
+/* ==========================================================================
+   Yuqori kontrast rejimi — barcha shaffoflik va blur to'liq o'chiriladi
+   ========================================================================== */
+html.high-contrast,
+html.high-contrast body {
+  background: #ffffff !important;
+  color: #000000 !important;
+}
+html.high-contrast .liquid-backdrop { display: none !important; }
+html.high-contrast .bg-grid { background-image: none !important; }
+html.high-contrast .card,
+html.high-contrast .glass-nav,
+html.high-contrast .glass-dock,
+html.high-contrast .glass-sheet,
+html.high-contrast .glass-footer,
+html.high-contrast .glass-well,
+html.high-contrast .glass-segment,
+html.high-contrast .glass-tile,
+html.high-contrast .glass-pill {
+  background: #ffffff !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: 2px solid #000000 !important;
+  box-shadow: none !important;
+  color: #000000 !important;
+}
+html.high-contrast .card::before,
+html.high-contrast .glass-dark::before,
+html.high-contrast .glass-nav::before,
+html.high-contrast .glass-dock::before,
+html.high-contrast .glass-pill::before {
+  display: none !important;
+}
+html.high-contrast .glass-dark {
+  background: #000000 !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: 2px solid #000000 !important;
+  box-shadow: none !important;
+  color: #ffffff !important;
+}
+html.high-contrast .btn-primary,
+html.high-contrast .btn-accent,
+html.high-contrast .btn-danger,
+html.high-contrast .glass-icon-brand,
+html.high-contrast .glass-icon-accent {
+  background: #000000 !important;
+  color: #ffffff !important;
+  border: 2px solid #000000 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+}
+html.high-contrast .btn-secondary,
+html.high-contrast .btn-ghost,
+html.high-contrast .icon-btn,
+html.high-contrast .input,
+html.high-contrast .chip,
+html.high-contrast .badge {
+  background: #ffffff !important;
+  color: #000000 !important;
+  border: 2px solid #000000 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+}
+html.high-contrast .glass-nav-active {
+  background: #000000 !important;
+  color: #ffffff !important;
+  border-color: #000000 !important;
+  box-shadow: none !important;
+}
+html.high-contrast .gradient-text {
+  background: none !important;
+  -webkit-text-fill-color: #000000 !important;
+  color: #000000 !important;
+}
+html.high-contrast .text-ink-muted,
+html.high-contrast .text-ink-soft { color: #000000 !important; }
+html.high-contrast .glass-dark .text-slate-200,
+html.high-contrast .glass-dark .text-brand-100 { color: #ffffff !important; }
 html.high-contrast :focus-visible { outline-color: #000; outline-width: 4px; }
 
+/* ==========================================================================
+   Liquid Glass komponentlari
+   ========================================================================== */
 @layer components {
   .container-page { @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8; }
 
+  /* Asosiy suzuvchi shisha karta */
   .card {
-    @apply rounded-2xl border border-slate-200/80 bg-white shadow-soft sm:rounded-3xl;
+    position: relative;
+    isolation: isolate;
+    @apply rounded-[24px] sm:rounded-[30px];
+    background: var(--lg-surface);
+    border: 1px solid var(--lg-border);
+    backdrop-filter: blur(26px) saturate(190%) brightness(1.04);
+    -webkit-backdrop-filter: blur(26px) saturate(190%) brightness(1.04);
+    box-shadow:
+      inset 0 1.5px 1px rgba(255, 255, 255, 0.96),
+      inset 1px 0 1px rgba(255, 255, 255, 0.65),
+      inset 0 -1.5px 3px rgba(29, 94, 241, 0.08),
+      0 18px 44px -20px rgba(14, 34, 78, 0.22),
+      0 2px 10px -3px rgba(14, 34, 78, 0.07);
   }
 
+  .card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    z-index: 0;
+    background:
+      linear-gradient(180deg, rgba(255, 255, 255, 0.44) 0%, rgba(255, 255, 255, 0.08) 18%, rgba(255, 255, 255, 0) 44%),
+      radial-gradient(65% 45% at 14% 0%, rgba(255, 255, 255, 0.48) 0%, rgba(255, 255, 255, 0) 70%);
+  }
+
+  .card > * {
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Karta ichidagi yumshoq botiq shisha maydon */
+  .glass-well {
+    background: var(--lg-surface-well);
+    border: 1px solid rgba(255, 255, 255, 0.68);
+    box-shadow:
+      inset 0 2px 6px rgba(15, 35, 80, 0.05),
+      inset 0 -1px 0 rgba(255, 255, 255, 0.85);
+    backdrop-filter: blur(12px) saturate(140%);
+    -webkit-backdrop-filter: blur(12px) saturate(140%);
+  }
+
+  /* Kichik shisha plitka (ro'yxat elementlari, tarix kartalari, dars tugmalari) */
+  .glass-tile {
+    background: linear-gradient(155deg, rgba(255, 255, 255, 0.66) 0%, rgba(255, 255, 255, 0.36) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.78);
+    box-shadow:
+      inset 0 1px 1px rgba(255, 255, 255, 0.92),
+      0 6px 16px -10px rgba(15, 35, 80, 0.16);
+    backdrop-filter: blur(14px) saturate(160%);
+    -webkit-backdrop-filter: blur(14px) saturate(160%);
+  }
+  .glass-tile:hover {
+    background: linear-gradient(155deg, rgba(255, 255, 255, 0.84) 0%, rgba(244, 250, 255, 0.56) 100%);
+    border-color: rgba(255, 255, 255, 0.95);
+  }
+
+  /* Segmented control (rejim / tezlik / menyu yo'lakchasi) */
+  .glass-segment {
+    background: rgba(214, 229, 248, 0.38);
+    border: 1px solid rgba(255, 255, 255, 0.72);
+    box-shadow:
+      inset 0 1.5px 4px rgba(15, 35, 80, 0.08),
+      inset 0 -1px 0 rgba(255, 255, 255, 0.85);
+    backdrop-filter: blur(16px) saturate(160%);
+    -webkit-backdrop-filter: blur(16px) saturate(160%);
+  }
+
+  /* Suzuvchi navigatsiya kapsulasi (Desktop / Tablet) */
+  .glass-nav {
+    position: relative;
+    background: var(--lg-surface-strong);
+    border: 1px solid rgba(255, 255, 255, 0.88);
+    backdrop-filter: blur(30px) saturate(210%) brightness(1.05);
+    -webkit-backdrop-filter: blur(30px) saturate(210%) brightness(1.05);
+    box-shadow:
+      inset 0 1.5px 1px rgba(255, 255, 255, 0.98),
+      inset 0 -1px 2px rgba(29, 94, 241, 0.08),
+      0 14px 38px -16px rgba(14, 34, 78, 0.24),
+      0 2px 8px -2px rgba(14, 34, 78, 0.08);
+  }
+
+  /* Faol navigatsiya "linza" tugmasi */
+  .glass-nav-active {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(240, 247, 255, 0.86) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.98);
+    color: theme('colors.brand.700');
+    box-shadow:
+      inset 0 1px 1px rgba(255, 255, 255, 1),
+      0 6px 16px -6px rgba(29, 94, 241, 0.32),
+      0 1px 3px rgba(15, 35, 80, 0.08);
+  }
+
+  /* Smartfonlar uchun pastki suzuvchi Liquid Glass dock */
+  .glass-dock {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.80) 0%, rgba(240, 247, 255, 0.68) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.90);
+    backdrop-filter: blur(32px) saturate(210%) brightness(1.06);
+    -webkit-backdrop-filter: blur(32px) saturate(210%) brightness(1.06);
+    box-shadow:
+      inset 0 1.5px 1px rgba(255, 255, 255, 1),
+      inset 0 -1px 2px rgba(29, 94, 241, 0.10),
+      0 18px 42px -12px rgba(14, 34, 78, 0.34),
+      0 4px 12px -4px rgba(14, 34, 78, 0.12);
+  }
+
+  /* Yon panel (HistoryDrawer) va mobil ochiluvchi menyu */
+  .glass-sheet {
+    background: linear-gradient(160deg, rgba(255, 255, 255, 0.84) 0%, rgba(242, 248, 255, 0.72) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.88);
+    backdrop-filter: blur(34px) saturate(200%) brightness(1.04);
+    -webkit-backdrop-filter: blur(34px) saturate(200%) brightness(1.04);
+    box-shadow:
+      inset 0 1.5px 1px rgba(255, 255, 255, 0.98),
+      0 24px 64px -18px rgba(12, 28, 66, 0.32);
+  }
+
+  /* Shaffof kapsula (AI model status chizig'i, hero yorlig'i) */
+  .glass-pill {
+    position: relative;
+    background: linear-gradient(160deg, rgba(255, 255, 255, 0.76) 0%, rgba(244, 250, 255, 0.50) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.88);
+    backdrop-filter: blur(22px) saturate(190%);
+    -webkit-backdrop-filter: blur(22px) saturate(190%);
+    box-shadow:
+      inset 0 1.5px 1px rgba(255, 255, 255, 0.98),
+      0 10px 26px -14px rgba(14, 34, 78, 0.22),
+      0 2px 6px -2px rgba(14, 34, 78, 0.06);
+  }
+
+  /* Pastki footer shisha chizig'i */
+  .glass-footer {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.58) 0%, rgba(241, 248, 255, 0.44) 100%);
+    border-top: 1px solid rgba(255, 255, 255, 0.82);
+    backdrop-filter: blur(24px) saturate(180%);
+    -webkit-backdrop-filter: blur(24px) saturate(180%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.92);
+  }
+
+  /* To'q tutunli Liquid Glass (Studiya va amaliyot bannerlari) */
+  .glass-dark {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    @apply rounded-[24px] sm:rounded-[30px];
+    background:
+      radial-gradient(65% 95% at 88% 8%, rgba(20, 190, 130, 0.28) 0%, rgba(20, 190, 130, 0) 62%),
+      radial-gradient(60% 90% at 10% 0%, rgba(56, 139, 253, 0.34) 0%, rgba(56, 139, 253, 0) 60%),
+      linear-gradient(148deg, rgba(16, 30, 68, 0.84) 0%, rgba(12, 22, 48, 0.88) 55%, rgba(10, 19, 38, 0.92) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    backdrop-filter: blur(28px) saturate(190%);
+    -webkit-backdrop-filter: blur(28px) saturate(190%);
+    box-shadow:
+      inset 0 1.5px 1px rgba(255, 255, 255, 0.36),
+      inset 1px 0 1px rgba(255, 255, 255, 0.16),
+      inset 0 -2px 6px rgba(0, 0, 0, 0.30),
+      0 24px 56px -22px rgba(8, 16, 38, 0.48);
+  }
+
+  .glass-dark::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    z-index: 0;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0) 32%);
+  }
+
+  .glass-dark > * {
+    position: relative;
+    z-index: 1;
+  }
+
+  /* 3D avatar va kamera ustidagi to'q shisha kapsulalar */
+  .glass-dark-pill {
+    background: linear-gradient(180deg, rgba(20, 32, 56, 0.72) 0%, rgba(11, 18, 34, 0.78) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    backdrop-filter: blur(22px) saturate(180%);
+    -webkit-backdrop-filter: blur(22px) saturate(180%);
+    box-shadow:
+      inset 0 1px 0.5px rgba(255, 255, 255, 0.32),
+      0 10px 26px -10px rgba(0, 0, 0, 0.52);
+  }
+
+  /* Yorqin optik rangli ikonka qutisi */
+  .glass-icon-brand {
+    background: linear-gradient(160deg, #4b94ff 0%, #1d5ef1 58%, #1542c8 100%);
+    border: 1px solid rgba(206, 230, 255, 0.62);
+    box-shadow:
+      inset 0 1.5px 1px rgba(255, 255, 255, 0.68),
+      inset 0 -2px 4px rgba(12, 34, 114, 0.30),
+      0 14px 30px -10px rgba(29, 94, 241, 0.52);
+  }
+
+  .glass-icon-accent {
+    background: linear-gradient(160deg, #2bd89a 0%, #099a69 58%, #077450 100%);
+    border: 1px solid rgba(190, 250, 226, 0.62);
+    box-shadow:
+      inset 0 1.5px 1px rgba(255, 255, 255, 0.62),
+      inset 0 -2px 4px rgba(6, 62, 42, 0.30),
+      0 14px 30px -10px rgba(9, 154, 105, 0.48);
+  }
+
+  /* Tugmalar (suyuq kapsula) */
   .btn {
-    @apply inline-flex min-h-[44px] select-none items-center justify-center gap-2 rounded-2xl px-4 py-2.5
+    @apply inline-flex min-h-[44px] select-none items-center justify-center gap-2 rounded-full px-4 py-2.5
       text-center text-sm font-semibold transition-all duration-200 disabled:cursor-not-allowed disabled:opacity-50
-      active:scale-[.98] sm:min-h-[48px] sm:px-5 sm:py-3 sm:text-base;
+      active:scale-[.97] sm:min-h-[48px] sm:px-5 sm:py-3 sm:text-base;
   }
-  .btn-lg { @apply min-h-[50px] px-5 text-base sm:min-h-[56px] sm:px-7 sm:text-lg; }
-  .btn-sm { @apply min-h-[40px] rounded-xl px-3 py-2 text-xs sm:px-3.5 sm:text-sm; }
-  .btn-primary { @apply btn bg-brand-600 text-white shadow-glow hover:bg-brand-700; }
-  .btn-accent { @apply btn bg-accent-600 text-white hover:bg-accent-700; }
-  .btn-danger { @apply btn bg-red-600 text-white hover:bg-red-700; }
-  .btn-secondary { @apply btn border border-slate-200 bg-white text-ink hover:border-slate-300 hover:bg-slate-50; }
-  .btn-ghost { @apply btn text-ink-soft hover:bg-slate-100; }
+  .btn-lg { @apply min-h-[50px] px-6 text-base sm:min-h-[56px] sm:px-7 sm:text-lg; }
+  .btn-sm { @apply min-h-[38px] rounded-full px-3.5 py-2 text-xs sm:min-h-[40px] sm:px-4 sm:text-sm; }
 
+  .btn-primary {
+    @apply btn text-white;
+    background: linear-gradient(180deg, rgba(66, 138, 255, 0.94) 0%, rgba(26, 94, 242, 0.95) 56%, rgba(19, 68, 206, 0.97) 100%);
+    border: 1px solid rgba(196, 224, 255, 0.58);
+    backdrop-filter: blur(14px) saturate(160%);
+    -webkit-backdrop-filter: blur(14px) saturate(160%);
+    box-shadow:
+      inset 0 1.5px 1px rgba(255, 255, 255, 0.62),
+      inset 0 -2px 4px rgba(10, 32, 110, 0.28),
+      0 12px 28px -10px rgba(29, 94, 241, 0.55),
+      0 2px 6px rgba(29, 94, 241, 0.22);
+  }
+  .btn-primary:hover:not(:disabled) {
+    transform: translateY(-1px);
+    background: linear-gradient(180deg, rgba(84, 152, 255, 0.96) 0%, rgba(32, 102, 248, 0.97) 56%, rgba(22, 74, 220, 0.98) 100%);
+    box-shadow:
+      inset 0 1.5px 1.5px rgba(255, 255, 255, 0.72),
+      inset 0 -2px 4px rgba(10, 32, 110, 0.26),
+      0 16px 34px -10px rgba(29, 94, 241, 0.64),
+      0 3px 8px rgba(29, 94, 241, 0.26);
+  }
+
+  .btn-accent {
+    @apply btn text-white;
+    background: linear-gradient(180deg, rgba(32, 206, 144, 0.94) 0%, rgba(9, 154, 105, 0.96) 56%, rgba(8, 120, 82, 0.97) 100%);
+    border: 1px solid rgba(182, 248, 222, 0.58);
+    backdrop-filter: blur(14px) saturate(160%);
+    -webkit-backdrop-filter: blur(14px) saturate(160%);
+    box-shadow:
+      inset 0 1.5px 1px rgba(255, 255, 255, 0.58),
+      inset 0 -2px 4px rgba(6, 65, 45, 0.28),
+      0 12px 28px -10px rgba(9, 154, 105, 0.52),
+      0 2px 6px rgba(9, 154, 105, 0.22);
+  }
+  .btn-accent:hover:not(:disabled) {
+    transform: translateY(-1px);
+    background: linear-gradient(180deg, rgba(44, 218, 156, 0.96) 0%, rgba(12, 168, 116, 0.97) 56%, rgba(9, 130, 90, 0.98) 100%);
+    box-shadow:
+      inset 0 1.5px 1.5px rgba(255, 255, 255, 0.68),
+      inset 0 -2px 4px rgba(6, 65, 45, 0.26),
+      0 16px 34px -10px rgba(9, 154, 105, 0.62),
+      0 3px 8px rgba(9, 154, 105, 0.24);
+  }
+
+  .btn-danger {
+    @apply btn text-white;
+    background: linear-gradient(180deg, rgba(248, 100, 100, 0.94) 0%, rgba(220, 38, 38, 0.96) 56%, rgba(180, 24, 24, 0.98) 100%);
+    border: 1px solid rgba(254, 202, 202, 0.56);
+    box-shadow:
+      inset 0 1.5px 1px rgba(255, 255, 255, 0.55),
+      inset 0 -2px 4px rgba(105, 12, 12, 0.30),
+      0 12px 26px -10px rgba(220, 38, 38, 0.50);
+  }
+  .btn-danger:hover:not(:disabled) {
+    transform: translateY(-1px);
+  }
+
+  .btn-secondary {
+    @apply btn text-ink;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.78) 0%, rgba(245, 250, 255, 0.50) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.88);
+    backdrop-filter: blur(18px) saturate(180%);
+    -webkit-backdrop-filter: blur(18px) saturate(180%);
+    box-shadow:
+      inset 0 1.5px 1px rgba(255, 255, 255, 0.98),
+      inset 0 -1px 2px rgba(29, 94, 241, 0.08),
+      0 8px 20px -12px rgba(14, 34, 78, 0.24),
+      0 1px 4px rgba(14, 34, 78, 0.06);
+  }
+  .btn-secondary:hover:not(:disabled) {
+    transform: translateY(-1px);
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.92) 0%, rgba(246, 251, 255, 0.68) 100%);
+    border-color: rgba(255, 255, 255, 0.98);
+    box-shadow:
+      inset 0 1.5px 1.5px rgba(255, 255, 255, 1),
+      inset 0 -1px 2px rgba(29, 94, 241, 0.10),
+      0 12px 26px -12px rgba(29, 94, 241, 0.28),
+      0 2px 6px rgba(14, 34, 78, 0.08);
+  }
+
+  .btn-ghost {
+    @apply btn text-ink-soft hover:bg-white/55 hover:text-ink;
+  }
+
+  /* To'q shisha ustidagi oq suyuq tugma */
+  .btn-glass-light {
+    @apply btn text-brand-950;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(236, 246, 255, 0.88) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.98);
+    box-shadow:
+      inset 0 1.5px 1px rgba(255, 255, 255, 1),
+      0 12px 28px -10px rgba(0, 0, 0, 0.42);
+  }
+  .btn-glass-light:hover:not(:disabled) {
+    transform: translateY(-1px);
+    background: #ffffff;
+  }
+
+  /* Dumaloq shisha ikonka tugmasi */
   .icon-btn {
-    @apply inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-ink-soft
-      transition hover:bg-slate-50 hover:text-ink disabled:opacity-40 sm:h-12 sm:w-12 sm:rounded-2xl;
+    @apply inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-ink-soft
+      transition-all duration-200 hover:text-ink active:scale-[.95] disabled:opacity-40 sm:h-11 sm:w-11;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.78) 0%, rgba(244, 250, 255, 0.48) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.86);
+    backdrop-filter: blur(16px) saturate(180%);
+    -webkit-backdrop-filter: blur(16px) saturate(180%);
+    box-shadow:
+      inset 0 1.5px 1px rgba(255, 255, 255, 0.96),
+      0 6px 16px -8px rgba(14, 34, 78, 0.22);
+  }
+  .icon-btn:hover:not(:disabled) {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.95) 0%, rgba(245, 251, 255, 0.72) 100%);
   }
 
+  /* Matn kiritish maydonlari (shaffof botiq shisha) */
   .input {
-    @apply w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-base text-ink placeholder:text-slate-400
-      transition focus:border-brand-400 focus:outline-none focus:ring-4 focus:ring-brand-100 sm:rounded-2xl sm:px-4 sm:py-3;
+    @apply w-full rounded-2xl px-4 py-2.5 text-base text-ink placeholder:text-slate-500/75
+      transition-all duration-200 focus:outline-none sm:px-4 sm:py-3;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.62) 0%, rgba(255, 255, 255, 0.78) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.84);
+    box-shadow:
+      inset 0 2px 5px rgba(15, 35, 80, 0.06),
+      inset 0 -1px 0 rgba(255, 255, 255, 0.92),
+      0 1px 2px rgba(15, 35, 80, 0.04);
+    backdrop-filter: blur(14px) saturate(150%);
+    -webkit-backdrop-filter: blur(14px) saturate(150%);
+  }
+  .input:focus {
+    background: rgba(255, 255, 255, 0.88);
+    border-color: rgba(51, 125, 252, 0.68);
+    box-shadow:
+      inset 0 1px 3px rgba(29, 94, 241, 0.08),
+      0 0 0 4px rgba(51, 125, 252, 0.16);
   }
 
   .label { @apply mb-1.5 block text-sm font-semibold text-ink-soft; }
 
-  .badge { @apply inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold; }
+  .badge {
+    @apply inline-flex items-center gap-1.5 rounded-full border border-white/60 px-3 py-1 text-xs font-semibold backdrop-blur-md;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.72);
+  }
 
   .chip {
-    @apply inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-sm font-medium transition;
+    @apply inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-sm font-medium backdrop-blur-md transition;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.78);
   }
 
   .section-title { @apply font-display text-2xl font-extrabold tracking-tight text-ink sm:text-3xl lg:text-4xl; }
 
   .gradient-text {
-    @apply bg-gradient-to-r from-brand-600 via-brand-500 to-accent-500 bg-clip-text text-transparent;
+    @apply bg-gradient-to-r from-brand-700 via-sky-500 to-accent-600 bg-clip-text text-transparent;
   }
 
-  .range { @apply h-2 w-full cursor-pointer appearance-none rounded-full bg-slate-200 accent-brand-600; }
+  /* Shisha slayder (vaqt chizig'i) */
+  .range {
+    @apply h-2.5 w-full cursor-pointer appearance-none rounded-full;
+    background: linear-gradient(180deg, rgba(15, 35, 80, 0.14) 0%, rgba(255, 255, 255, 0.55) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.75);
+    box-shadow: inset 0 1px 3px rgba(15, 35, 80, 0.12);
+    accent-color: theme('colors.brand.600');
+  }
+  .range::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 18px;
+    height: 18px;
+    border-radius: 9999px;
+    background: linear-gradient(180deg, #ffffff 0%, #dbeafe 100%);
+    border: 2px solid #1d5ef1;
+    box-shadow:
+      inset 0 1px 1px #ffffff,
+      0 3px 10px rgba(29, 94, 241, 0.40);
+    cursor: pointer;
+    transition: transform 0.15s ease;
+  }
+  .range::-webkit-slider-thumb:hover {
+    transform: scale(1.12);
+  }
+  .range::-moz-range-thumb {
+    width: 18px;
+    height: 18px;
+    border-radius: 9999px;
+    background: linear-gradient(180deg, #ffffff 0%, #dbeafe 100%);
+    border: 2px solid #1d5ef1;
+    box-shadow: 0 3px 10px rgba(29, 94, 241, 0.40);
+    cursor: pointer;
+  }
 }
 
 .mirror { transform: scaleX(-1); }
 
+/* Bosh sahifa ustidagi nafis nurli panjara (chetlari yumshoq eriydi) */
 .bg-grid {
-  background-image:
-    linear-gradient(to right, rgba(15,23,42,.04) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(15,23,42,.04) 1px, transparent 1px);
-  background-size: 32px 32px;
+  position: relative;
 }
+.bg-grid::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 540px;
+  pointer-events: none;
+  z-index: 0;
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.48) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.48) 1px, transparent 1px);
+  background-size: 40px 40px;
+  mask-image: radial-gradient(75% 75% at 50% 24%, #000 18%, transparent 78%);
+  -webkit-mask-image: radial-gradient(75% 75% at 50% 24%, #000 18%, transparent 78%);
+}
+.bg-grid > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* Shisha uslubidagi yumshoq skrollbar */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: rgba(15, 35, 80, 0.16);
+  border-radius: 9999px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+::-webkit-scrollbar-thumb:hover { background: rgba(29, 94, 241, 0.32); background-clip: content-box; }
 
 .sr-only-focusable:not(:focus) {
   position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden;

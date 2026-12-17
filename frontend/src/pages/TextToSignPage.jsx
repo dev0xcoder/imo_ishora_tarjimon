@@ -110,7 +110,7 @@ export default function TextToSignPage() {
     <div className="container-page py-5 sm:py-8 lg:py-10">
       <div className="mb-5 flex flex-col gap-3 sm:mb-6 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between sm:gap-4">
         <div>
-          <span className="badge bg-accent-50 text-accent-700">2-yo‘nalish · 3D Avatar</span>
+          <span className="badge bg-accent-50/75 text-accent-800">2-yo‘nalish · 3D Avatar</span>
           <h1 className="mt-2 section-title">O‘zbek tilidan imo-ishoraga tarjima</h1>
           <p className="mt-1 text-sm text-ink-soft sm:text-base">
             O‘zbek tilida gap kiriting — tizim uni o‘zbek imo-ishora tiliga o‘girib, 3D avatar orqali ko‘rsatib beradi.
@@ -148,7 +148,7 @@ export default function TextToSignPage() {
                     setText(ex)
                     handleTranslate(null, ex)
                   }}
-                  className="rounded-xl bg-slate-100 px-3 py-1.5 text-xs font-medium text-ink-soft transition hover:bg-brand-50 hover:text-brand-700"
+                  className="glass-tile rounded-full px-3 py-1.5 text-xs font-medium text-ink-soft transition hover:text-brand-700"
                 >
                   {ex}
                 </button>
@@ -185,7 +185,7 @@ export default function TextToSignPage() {
                 <h2 id="tahlil-sarlavha" className="font-display text-base font-bold sm:text-lg">
                   Imo-ishoralar ketma-ketligi
                 </h2>
-                <span className="badge bg-slate-100 text-ink-soft">
+                <span className="badge bg-white/65 text-ink-soft">
                   Qamrov: {Math.round(result.coverage * 100)}%
                 </span>
               </div>
@@ -205,8 +205,8 @@ export default function TextToSignPage() {
                           onClick={() => segIdx !== undefined && player.seekSegment(segIdx)}
                           className={`chip cursor-pointer ${
                             isCurrent
-                              ? 'border-brand-600 bg-brand-600 text-white shadow-sm'
-                              : 'border-accent-200 bg-accent-50/70 text-accent-900 hover:border-accent-400'
+                              ? 'border-brand-400/70 bg-brand-600 text-white shadow-glow'
+                              : 'border-accent-200/80 bg-accent-50/70 text-accent-900 hover:border-accent-400 hover:bg-accent-50'
                           }`}
                           title={it.match === 'stem' ? `O‘zak bo‘yicha topildi: «${it.word}»` : `Lug‘atdan: «${it.word}»`}
                         >
@@ -327,7 +327,7 @@ export default function TextToSignPage() {
 
                 {/* Tezlikni boshqarish */}
                 <div
-                  className="grid w-full grid-cols-6 items-center gap-1 rounded-2xl border border-slate-200 bg-slate-50 p-1 sm:ml-auto sm:flex sm:w-auto sm:flex-wrap"
+                  className="glass-segment grid w-full grid-cols-6 items-center gap-1 rounded-full p-1 sm:ml-auto sm:flex sm:w-auto sm:flex-wrap"
                   role="group"
                   aria-label="Animatsiya tezligi"
                 >
@@ -336,8 +336,8 @@ export default function TextToSignPage() {
                       key={sp}
                       type="button"
                       onClick={() => player.setSpeed(sp)}
-                      className={`rounded-xl px-1.5 py-2 text-center text-xs font-bold transition sm:px-2.5 sm:py-1.5 ${
-                        pState.speed === sp ? 'bg-brand-600 text-white' : 'text-ink-soft hover:bg-white'
+                      className={`rounded-full px-1.5 py-2 text-center text-xs font-bold transition sm:px-2.5 sm:py-1.5 ${
+                        pState.speed === sp ? 'glass-nav-active' : 'text-ink-soft hover:bg-white/50 hover:text-ink'
                       }`}
                     >
                       {sp}×
