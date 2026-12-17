@@ -88,7 +88,7 @@ export default function AvatarCanvas({ player, overlayText = '', defaultView = '
 
       {/* Kamera rakursini tanlash paneli */}
       <div
-        className="glass-dark-pill absolute left-2 right-2 top-2 grid grid-cols-3 items-center gap-1 rounded-full p-1 sm:left-3 sm:right-auto sm:top-3 sm:flex sm:flex-wrap"
+        className="glass-dark-pill absolute left-2.5 right-2.5 top-2.5 grid grid-cols-3 items-center gap-1 rounded-full p-1 sm:left-3 sm:right-auto sm:top-3 sm:flex sm:flex-wrap"
         role="group"
         aria-label="3D kamera rakursi"
       >
@@ -112,11 +112,6 @@ export default function AvatarCanvas({ player, overlayText = '', defaultView = '
             </button>
           )
         })}
-      </div>
-
-      {/* Boshqaruv maslahati */}
-      <div className="glass-dark-pill pointer-events-none absolute right-3 top-3 hidden rounded-full px-3 py-1.5 text-[11px] font-medium text-slate-200 sm:block">
-        360° surib aylantiring · g‘ildirak = zoom
       </div>
 
       {overlayText && (

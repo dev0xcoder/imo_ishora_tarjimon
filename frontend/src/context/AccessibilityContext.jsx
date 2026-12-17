@@ -3,6 +3,7 @@ import { createContext, useContext, useEffect, useState } from 'react'
 const AccessibilityContext = createContext(null)
 
 const STORAGE_KEY = 'imo_a11y_v1'
+export const FONT_SCALES = [1, 1.12, 1.25]
 
 export function AccessibilityProvider({ children }) {
   const [prefs, setPrefs] = useState(() => {
@@ -24,16 +25,21 @@ export function AccessibilityProvider({ children }) {
     }
   }, [prefs])
 
+  const setFontScale = (scale) => {
+    if (FONT_SCALES.includes(scale)) {
+      setPrefs((p) => ({ ...p, fontScale: scale }))
+    }
+  }
+
   const cycleFont = () => {
-    const scales = [1, 1.12, 1.25]
-    const idx = scales.indexOf(prefs.fontScale)
-    setPrefs((p) => ({ ...p, fontScale: scales[(idx + 1) % scales.length] }))
+    const idx = FONT_SCALES.indexOf(prefs.fontScale)
+    setPrefs((p) => ({ ...p, fontScale: FONT_SCALES[(idx + 1) % FONT_SCALES.length] }))
   }
 
   const toggleContrast = () => setPrefs((p) => ({ ...p, highContrast: !p.highContrast }))
 
   return (
-    <AccessibilityContext.Provider value={{ ...prefs, cycleFont, toggleContrast }}>
+    <AccessibilityContext.Provider value={{ ...prefs, setFontScale, cycleFont, toggleContrast }}>
       {children}
     </AccessibilityContext.Provider>
   )

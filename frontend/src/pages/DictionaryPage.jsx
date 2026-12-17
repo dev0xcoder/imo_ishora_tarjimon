@@ -1,8 +1,9 @@
 import {
-  Brain, CheckCircle2, CircleDot, Download, Eye, Loader2, Plus, RefreshCw, Search, ShieldCheck, Square, Trash2, Upload,
+  ArrowLeft, Brain, CheckCircle2, ChevronDown, ChevronUp, CircleDot, Download, Eye, Loader2,
+  Plus, RefreshCw, Search, ShieldCheck, Square, Trash2, Upload,
 } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { useLocation } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import { api } from '../api/client'
 import { buildTimeline, prepareClip } from '../avatar/skeleton'
 import { TimelinePlayer } from '../avatar/TimelinePlayer'
@@ -20,6 +21,7 @@ export default function DictionaryPage() {
   const [samples, setSamples] = useState([])
   const [query, setQuery] = useState('')
   const [catFilter, setCatFilter] = useState('')
+  const [showStarters, setShowStarters] = useState(false)
   const [message, setMessage] = useState(null) // { type: 'ok'|'err', text }
 
   // Yangi so'z formasi
@@ -226,14 +228,20 @@ export default function DictionaryPage() {
   }
 
   return (
-    <div className="container-page py-5 sm:py-8 lg:py-10">
+    <div className="container-page py-6 sm:py-9 lg:py-11">
       {/* Sarlavha va dataset amallari */}
-      <div className="mb-5 flex flex-col gap-4 sm:mb-6 lg:flex-row lg:items-end lg:justify-between">
+      <div className="mb-6 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div>
-          <span className="glass-pill inline-flex items-center rounded-full px-3.5 py-1 text-xs font-semibold text-brand-800">AI Dataset va Model Studiyasi</span>
-          <h1 className="mt-2 section-title">O‘zbek imo-ishoralari lug‘ati va o‘qitish</h1>
-          <p className="mt-1 max-w-2xl text-sm text-ink-soft sm:text-base">
-            Yangi o‘zbek imo-ishoralarini qo‘shing, kamera orqali 5+ tadan namuna yozib oling va tizim aniqligini oshiring.
+          <Link
+            to="/haqida"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand-700 transition hover:text-brand-800"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+            Loyiha haqida
+          </Link>
+          <h1 className="mt-2 section-title">Lug‘at va o‘qitish studiyasi</h1>
+          <p className="mt-1.5 max-w-2xl text-sm text-ink-soft sm:text-base">
+            Yangi o‘zbek imo-ishoralarini qo‘shing, kamera orqali namuna yozib oling va 3D avatarda tekshiring.
           </p>
         </div>
 
@@ -288,26 +296,26 @@ export default function DictionaryPage() {
 
       {/* Model statistikasi */}
       {model && (
-        <div className="mb-5 grid grid-cols-2 gap-3 sm:mb-6 sm:grid-cols-4 sm:gap-4">
-          <div className="card p-3.5 sm:p-4">
-            <p className="text-xs font-semibold text-ink-muted">O‘rgatilgan imo-ishoralar</p>
+        <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
+          <div className="card p-4">
+            <p className="text-xs font-medium text-ink-muted">Imo-ishoralar</p>
             <p className="mt-1 font-display text-xl font-extrabold text-ink sm:text-2xl">{model.num_signs || 0}</p>
           </div>
-          <div className="card p-3.5 sm:p-4">
-            <p className="text-xs font-semibold text-ink-muted">Jami yozuv namunalari</p>
+          <div className="card p-4">
+            <p className="text-xs font-medium text-ink-muted">Yozuv namunalari</p>
             <p className="mt-1 font-display text-xl font-extrabold text-ink sm:text-2xl">{model.num_samples || 0}</p>
           </div>
-          <div className="card p-3.5 sm:p-4">
-            <p className="text-xs font-semibold text-ink-muted">Tekshiruv aniqligi (LOO)</p>
+          <div className="card p-4">
+            <p className="text-xs font-medium text-ink-muted">Aniqlik</p>
             <p className="mt-1 font-display text-xl font-extrabold text-accent-700 sm:text-2xl">
               {model.loo_accuracy != null ? `${Math.round(model.loo_accuracy * 100)}%` : '—'}
             </p>
           </div>
-          <div className="card p-3.5 sm:p-4">
-            <p className="text-xs font-semibold text-ink-muted">Faol AI dvigateli</p>
-            <p className="mt-1 flex items-center gap-1.5 font-display text-sm font-bold leading-snug text-brand-700 sm:text-[15px] lg:text-lg">
-              <Brain className="h-4 w-4 shrink-0 sm:h-5 sm:w-5" />
-              <span>{model.type === 'torch' ? 'PyTorch GRU' : 'Holistik kNN'}</span>
+          <div className="card p-4">
+            <p className="text-xs font-medium text-ink-muted">AI tizimi</p>
+            <p className="mt-1 flex items-center gap-1.5 font-display text-sm font-bold leading-snug text-brand-700 sm:text-base">
+              <Brain className="h-4 w-4 shrink-0" />
+              <span>{model.trained ? 'Faol' : 'Tayyor emas'}</span>
             </p>
           </div>
         </div>
@@ -380,26 +388,42 @@ export default function DictionaryPage() {
             </div>
           </form>
 
-          {/* Tavsiya etilgan boshlang'ich o'zbek so'zlari */}
-          <div className="card p-4 sm:p-5">
-            <p className="text-sm font-bold text-ink">Tezkor boshlash: ko‘p ishlatiladigan o‘zbek so‘zlari</p>
-            <p className="mt-0.5 text-xs text-ink-muted">So‘zni bosing va kamera orqali uning haqiqiy o‘zbek imo-ishorasini yozib oling:</p>
-            <div className="mt-3 flex max-h-36 flex-wrap gap-1.5 overflow-y-auto">
-              {starters.map((st) => (
-                <button
-                  key={st.word}
-                  type="button"
-                  onClick={() => handleQuickStarter(st)}
-                  className={`rounded-full border px-3 py-1.5 text-xs font-semibold transition ${
-                    st.sample_count > 0
-                      ? 'border-accent-300/80 bg-accent-50/75 text-accent-900 backdrop-blur-sm'
-                      : 'glass-tile text-ink-soft hover:text-brand-700'
-                  }`}
-                >
-                  {st.word} {st.sample_count > 0 ? `(${st.sample_count})` : '+'}
-                </button>
-              ))}
-            </div>
+          {/* Tavsiya etilgan boshlang'ich o'zbek so'zlari (ixcham ochilib-yopiladigan) */}
+          <div className="card p-4 sm:px-5 sm:py-4">
+            <button
+              type="button"
+              onClick={() => setShowStarters((v) => !v)}
+              aria-expanded={showStarters}
+              className="flex w-full items-center justify-between gap-2 text-left"
+            >
+              <div>
+                <p className="text-sm font-bold text-ink">Tezkor so‘zlar ({starters.length})</p>
+                <p className="mt-0.5 text-xs text-ink-muted">Ko‘p ishlatiladigan so‘zlarni bir bosishda tanlash</p>
+              </div>
+              {showStarters ? (
+                <ChevronUp className="h-4 w-4 shrink-0 text-ink-muted" />
+              ) : (
+                <ChevronDown className="h-4 w-4 shrink-0 text-ink-muted" />
+              )}
+            </button>
+            {showStarters && (
+              <div className="mt-3 flex max-h-40 flex-wrap gap-1.5 overflow-y-auto border-t border-white/60 pt-3">
+                {starters.map((st) => (
+                  <button
+                    key={st.word}
+                    type="button"
+                    onClick={() => handleQuickStarter(st)}
+                    className={`rounded-full border px-3 py-1.5 text-xs font-semibold transition ${
+                      st.sample_count > 0
+                        ? 'border-accent-300/80 bg-accent-50/75 text-accent-900 backdrop-blur-sm'
+                        : 'glass-tile text-ink-soft hover:text-brand-700'
+                    }`}
+                  >
+                    {st.word} {st.sample_count > 0 ? `(${st.sample_count})` : '+'}
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
 
           {/* Mavjud lug'at */}

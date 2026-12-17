@@ -1,98 +1,113 @@
-import { Accessibility, Brain, Globe2, HeartHandshake, Layers, ShieldAlert, Users } from 'lucide-react'
+import {
+  Accessibility, ArrowRight, BookOpen, Camera, GraduationCap, HeartHandshake,
+  MessageSquareText, ShieldCheck,
+} from 'lucide-react'
 import { Link } from 'react-router-dom'
 
-const FEATURES = [
+const HIGHLIGHTS = [
+  {
+    icon: ShieldCheck,
+    title: 'Haqiqiy O‘zbek imo-ishora tili',
+    desc: 'Platforma xorijiy (ASL) yoki sun’iy soxta harakatlarni ko‘rsatmaydi — barcha ishoralar haqiqiy o‘zbek imo-ishora tili manbalariga asoslangan.',
+  },
   {
     icon: HeartHandshake,
-    title: 'Ijtimoiy maqsad va inklyuzivlik',
-    desc: 'O‘zbekistondagi eshitish va gapirish imkoniyati cheklangan yurtdoshlarimizga davlat xizmatlari, tibbiyot, ta’lim va kundalik hayotda mustaqil muloqot qilish imkonini yaratish.',
-  },
-  {
-    icon: ShieldAlert,
-    title: 'Faqat haqiqiy O‘zbek imo-ishora tili',
-    desc: 'Platforma ASL (Amerika imo-ishora tili) yoki boshqa xorijiy imo-ishoralarni o‘zbek tili o‘rnida ko‘rsatmaydi va soxta demo harakatlar bilan foydalanuvchini chalg‘itmaydi.',
-  },
-  {
-    icon: Brain,
-    title: 'Holistik kompyuter ko‘rishi va AI',
-    desc: 'Imo-ishora tilida faqat barmoqlar emas, balki yuz ifodasi (qosh, og‘iz, ko‘z) va tana/bosh holati ham grammatik ma’no tashiydi. Tizim barcha 157 ta fazoviy xususiyatni tahlil qiladi.',
-  },
-  {
-    icon: Layers,
-    title: 'Kengaytiriluvchi ML arxitekturasi',
-    desc: 'Kichik lug‘atda darhol ishlovchi Holistik kNN hamda katta milliy korpus uchun PyTorch asosidagi ikki yo‘nalishli GRU (BiGRU + Attention) neyron tarmog‘i arxitekturasi tayyorlangan.',
+    title: 'Ikki tomonlama erkin muloqot',
+    desc: 'Kameradan matn va ovozga, matndan esa 3D avatarga tarjima orqali shifoxona, ta’lim va kundalik hayotda muloqotni osonlashtiradi.',
   },
   {
     icon: Accessibility,
-    title: 'Hamma uchun qulay (Accessibility)',
-    desc: 'Katta va tushunarli tugmalar, shrift o‘lchamini kattalashtirish, yuqori kontrast rejimi, klaviatura navigatsiyasi hamda mobil, planshet va kompyuter ekranlariga to‘liq moslashuv.',
-  },
-  {
-    icon: Globe2,
-    title: 'Ochiq hamkorlik studiyasi',
-    desc: 'Surdopedagoglar, tarjimonlar va O‘zbekiston karlar jamiyati mutaxassislari kamera orqali yangi imo-ishoralarni kiritishi, tasdiqlashi va JSON dataset sifatida ulashishi mumkin.',
+    title: 'Barcha qurilmalarda qulay',
+    desc: 'Smartfon, planshet va kompyuterda o‘rnatishsiz ishlaydi. Matn o‘lchamini kattalashtirish va yuqori kontrast rejimi mavjud.',
   },
 ]
 
 export default function AboutPage() {
   return (
-    <div className="container-page py-7 sm:py-12 lg:py-14">
+    <div className="container-page py-8 sm:py-12 lg:py-16">
+      {/* Qisqa va samimiy kirish */}
       <div className="mx-auto max-w-3xl text-center">
-        <span className="glass-pill inline-flex items-center rounded-full px-4 py-1.5 text-xs font-semibold text-brand-800 sm:text-sm">Biz haqimizda</span>
-        <h1 className="mt-3 font-display text-2xl font-extrabold leading-tight tracking-tight text-ink sm:text-4xl lg:text-5xl">
+        <p className="glass-pill inline-flex items-center rounded-full px-4 py-1.5 text-xs font-semibold text-brand-800 sm:text-sm">
+          Loyiha haqida
+        </p>
+        <h1 className="mt-4 font-display text-3xl font-extrabold leading-tight tracking-tight text-ink sm:text-4xl lg:text-5xl">
           Har bir inson o‘z ona tilida tushunilishga haqli
         </h1>
         <p className="mt-4 text-base leading-relaxed text-ink-soft sm:mt-5 sm:text-lg">
-          Ushbu loyiha O‘zbekistondagi kar va zaif eshituvchi insonlar hamda imo-ishora tilini bilmaydigan insonlar
-          o‘rtasidagi til to‘sig‘ini sun’iy intellekt yordamida bartaraf etish uchun ishlab chiqildi.
+          Bu platforma eshitish va gapirish imkoniyati cheklangan yurtdoshlarimiz hamda imo-ishora tilini
+          bilmaydigan insonlar o‘rtasidagi muloqot to‘sig‘ini yumshatish uchun yaratildi.
         </p>
       </div>
 
-      <div className="mt-8 grid gap-4 sm:mt-12 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
-        {FEATURES.map(({ icon: Icon, title, desc }) => (
-          <div key={title} className="card p-5 transition-all duration-300 hover:-translate-y-1 hover:shadow-glass sm:p-6">
-            <span className="glass-icon-brand flex h-11 w-11 items-center justify-center rounded-2xl text-white sm:h-12 sm:w-12">
-              <Icon className="h-5 w-5 sm:h-6 sm:w-6" aria-hidden="true" />
+      {/* 3 ta asosiy tamoyil */}
+      <div className="mx-auto mt-10 grid max-w-5xl gap-5 sm:mt-14 sm:gap-6 md:grid-cols-3">
+        {HIGHLIGHTS.map(({ icon: Icon, title, desc }) => (
+          <div key={title} className="card p-6">
+            <span className="glass-icon-brand flex h-11 w-11 items-center justify-center rounded-2xl text-white">
+              <Icon className="h-5 w-5" aria-hidden="true" />
             </span>
-            <h2 className="mt-4 font-display text-lg font-bold text-ink sm:text-xl">{title}</h2>
+            <h2 className="mt-4 font-display text-lg font-bold text-ink">{title}</h2>
             <p className="mt-2 text-sm leading-relaxed text-ink-soft">{desc}</p>
           </div>
         ))}
       </div>
 
-      <section className="card mt-8 p-5 sm:mt-12 sm:p-8 lg:p-10">
-        <div className="grid gap-6 sm:gap-8 lg:grid-cols-12 lg:items-center">
-          <div className="lg:col-span-8">
+      {/* Qanday ishlaydi — ikki tomonlama hayotiy misol */}
+      <section className="card mx-auto mt-8 max-w-5xl p-6 sm:mt-10 sm:p-8 lg:p-10">
+        <h2 className="font-display text-xl font-bold text-ink sm:text-2xl">
+          Kundalik hayotda qanday ishlaydi?
+        </h2>
+        <div className="mt-5 grid gap-5 md:grid-cols-2">
+          <div className="glass-well rounded-[22px] p-5">
+            <div className="flex items-center gap-2 text-sm font-bold text-brand-700">
+              <Camera className="h-4 w-4" aria-hidden="true" />
+              Imo-ishoradan o‘zbek tiliga
+            </div>
+            <p className="mt-2 text-sm leading-relaxed text-ink-soft">
+              Foydalanuvchi telefon yoki kompyuter kamerasini yoqib, imo-ishora tilida fikrini ko‘rsatadi — tizim
+              uni o‘zbekcha matnga aylantiradi va suhbatdosh uchun ovoz chiqarib o‘qib beradi.
+            </p>
+          </div>
+          <div className="glass-well rounded-[22px] p-5">
             <div className="flex items-center gap-2 text-sm font-bold text-accent-700">
-              <Users className="h-5 w-5" aria-hidden="true" />
-              Qanday yordam beradi?
+              <MessageSquareText className="h-4 w-4" aria-hidden="true" />
+              Matndan 3D imo-ishoraga
             </div>
-            <h2 className="mt-2 font-display text-xl font-bold text-ink sm:text-2xl lg:text-3xl">
-              Kundalik hayotda ikki tomonlama muloqot
+            <p className="mt-2 text-sm leading-relaxed text-ink-soft">
+              Shifokor, o‘qituvchi, xodim yoki do‘st javobini oddiy o‘zbek tilida yozadi — 3D avatar ushbu gapni
+              qo‘l va barmoq harakatlari orqali tushunarli ko‘rsatib beradi.
+            </p>
+          </div>
+        </div>
+
+        <div className="mt-6 flex flex-wrap gap-3">
+          <Link to="/tarjima" className="btn-primary">
+            Tarjima qilishni sinash
+            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </Link>
+          <Link to="/organish" className="btn-secondary">
+            <GraduationCap className="h-4 w-4 text-brand-600" aria-hidden="true" />
+            O‘rganish bo‘limiga o‘tish
+          </Link>
+        </div>
+      </section>
+
+      {/* Mutaxassislar uchun Lug'at va o'qitish studiyasi */}
+      <section className="card mx-auto mt-6 max-w-5xl p-6 sm:p-8">
+        <div className="flex flex-col items-start justify-between gap-5 md:flex-row md:items-center">
+          <div className="max-w-2xl">
+            <h2 className="font-display text-lg font-bold text-ink sm:text-xl">
+              Lug‘atni boyitish va hamkorlik studiyasi
             </h2>
-            <div className="mt-3.5 space-y-3 text-sm leading-relaxed text-ink-soft sm:mt-4 sm:text-base">
-              <p>
-                <strong>Kar va gapira olmaydigan foydalanuvchi uchun:</strong> telefon yoki kompyuter kamerasini yoqib,
-                o‘zbek imo-ishora tilida fikrini bildiradi — tizim uni real vaqtda o‘zbekcha matnga aylantiradi va
-                suhbatdosh uchun ovoz chiqarib o‘qib beradi.
-              </p>
-              <p>
-                <strong>Suhbatdosh (shifokor, o‘qituvchi, xodim, oila a’zosi) uchun:</strong> javobini o‘zbek tilida
-                yozadi — 3D avatar ushbu gapni qo‘l, barmoq va yuz ifodalari orqali o‘zbek imo-ishora tilida ko‘rsatadi.
-              </p>
-            </div>
+            <p className="mt-1.5 text-sm leading-relaxed text-ink-soft">
+              Surdopedagoglar, tarjimonlar va mutaxassislar kamera orqali yangi o‘zbek imo-ishoralarini yozib
+              qo‘shishi hamda tizim lug‘atini kengaytirishi mumkin.
+            </p>
           </div>
-          <div className="flex flex-col gap-2.5 sm:gap-3 lg:col-span-4">
-            <Link to="/kamera" className="btn-primary w-full">
-              Imo-ishoradan tarjimani sinash
-            </Link>
-            <Link to="/matn" className="btn-accent w-full">
-              Matndan 3D avatarga o‘tish
-            </Link>
-            <Link to="/lugat" className="btn-secondary w-full">
-              Lug‘atga hissa qo‘shish
-            </Link>
-          </div>
+          <Link to="/lugat" className="btn-secondary shrink-0">
+            <BookOpen className="h-4 w-4 text-brand-600" aria-hidden="true" />
+            Lug‘at studiyasini ochish
+          </Link>
         </div>
       </section>
     </div>

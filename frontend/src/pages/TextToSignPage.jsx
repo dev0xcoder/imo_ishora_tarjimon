@@ -1,5 +1,5 @@
 import {
-  AlertCircle, BookOpen, CheckCircle2, HelpCircle, Loader2, Pause, Play, RotateCcw, Sparkles, Volume2,
+  AlertCircle, CheckCircle2, HelpCircle, Loader2, Pause, Play, RotateCcw, Sparkles, Volume2,
 } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
@@ -17,7 +17,7 @@ const EXAMPLES = [
   'Ismingiz nima?',
 ]
 
-export default function TextToSignPage() {
+export default function TextToSignPage({ embedded = false }) {
   const location = useLocation()
   const [text, setText] = useState(location.state?.prefill || '')
   const [result, setResult] = useState(null)
@@ -107,27 +107,24 @@ export default function TextToSignPage() {
   const unknownItems = result?.items?.filter((x) => x.type === 'unknown') || []
 
   return (
-    <div className="container-page py-5 sm:py-8 lg:py-10">
-      <div className="mb-5 flex flex-col gap-3 sm:mb-6 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between sm:gap-4">
-        <div>
-          <span className="badge bg-accent-50/75 text-accent-800">2-yo‘nalish · 3D Avatar</span>
-          <h1 className="mt-2 section-title">O‘zbek tilidan imo-ishoraga tarjima</h1>
-          <p className="mt-1 text-sm text-ink-soft sm:text-base">
-            O‘zbek tilida gap kiriting — tizim uni o‘zbek imo-ishora tiliga o‘girib, 3D avatar orqali ko‘rsatib beradi.
-          </p>
+    <div className={embedded ? '' : 'container-page py-6 sm:py-9 lg:py-11'}>
+      {!embedded && (
+        <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between">
+          <div>
+            <h1 className="section-title">Matndan imo-ishoraga tarjima</h1>
+            <p className="mt-1.5 text-sm text-ink-soft sm:text-base">
+              O‘zbek tilida gap yozing — 3D avatar uni imo-ishora tilida ko‘rsatib beradi.
+            </p>
+          </div>
         </div>
-        <Link to="/lugat" className="btn-secondary w-full sm:w-auto">
-          <BookOpen className="h-5 w-5 text-accent-600" aria-hidden="true" />
-          Lug‘atni boyitish
-        </Link>
-      </div>
+      )}
 
       <div className="grid gap-5 sm:gap-6 lg:grid-cols-12">
-        {/* Chap ustun: Matn kiritish va tahlil */}
+        {/* Chap ustun: Matn kiritish va tarjima ketma-ketligi */}
         <div className="flex min-w-0 flex-col gap-5 lg:col-span-5">
-          <form onSubmit={handleTranslate} className="card p-4 sm:p-6">
+          <form onSubmit={handleTranslate} className="card p-5 sm:p-6">
             <label htmlFor="uzbek-matn" className="label text-sm sm:text-base">
-              O‘zbek tilida matn kiriting
+              O‘zbek tilida matn yozing
             </label>
             <textarea
               id="uzbek-matn"
@@ -135,11 +132,11 @@ export default function TextToSignPage() {
               value={text}
               onChange={(e) => setText(e.target.value)}
               placeholder="Masalan: Assalomu alaykum, yaxshimisiz?"
-              className="input min-h-[96px] resize-y text-base sm:min-h-[124px] sm:text-lg"
+              className="input min-h-[104px] resize-y text-base sm:min-h-[124px] sm:text-lg"
             />
 
-            <div className="mt-3 flex flex-wrap items-center gap-1.5">
-              <span className="w-full text-xs font-semibold text-ink-muted sm:w-auto">Namuna gaplar:</span>
+            <div className="mt-3.5 flex flex-wrap items-center gap-1.5">
+              <span className="w-full text-xs font-medium text-ink-muted sm:w-auto">Namunalar:</span>
               {EXAMPLES.map((ex) => (
                 <button
                   key={ex}
@@ -155,7 +152,7 @@ export default function TextToSignPage() {
               ))}
             </div>
 
-            <div className="mt-4 flex gap-2.5 sm:mt-5">
+            <div className="mt-5 flex gap-2.5">
               <button type="submit" disabled={!text.trim() || loading} className="btn-primary flex-1">
                 {loading ? <Loader2 className="h-5 w-5 animate-spin" /> : <Sparkles className="h-5 w-5" />}
                 Tarjima qilish
@@ -172,7 +169,7 @@ export default function TextToSignPage() {
             </div>
 
             {error && (
-              <p role="alert" className="mt-4 rounded-2xl bg-red-50 p-3 text-sm font-medium text-red-700">
+              <p role="alert" className="mt-4 rounded-2xl bg-red-50/90 p-3 text-sm font-medium text-red-700">
                 {error}
               </p>
             )}
@@ -180,12 +177,12 @@ export default function TextToSignPage() {
 
           {/* Gap tahlili natijasi */}
           {result && (
-            <section className="card p-4 sm:p-6" aria-labelledby="tahlil-sarlavha">
+            <section className="card p-5 sm:p-6" aria-labelledby="tahlil-sarlavha">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h2 id="tahlil-sarlavha" className="font-display text-base font-bold sm:text-lg">
-                  Imo-ishoralar ketma-ketligi
+                  Tarjima ketma-ketligi
                 </h2>
-                <span className="badge bg-white/65 text-ink-soft">
+                <span className="text-xs font-semibold text-ink-muted">
                   Qamrov: {Math.round(result.coverage * 100)}%
                 </span>
               </div>

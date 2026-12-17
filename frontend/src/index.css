@@ -41,11 +41,10 @@ body {
   min-height: 100dvh;
   overflow-x: clip;
   background:
-    radial-gradient(120% 85% at 8% -5%, rgba(96, 165, 250, 0.34) 0%, rgba(96, 165, 250, 0) 56%),
-    radial-gradient(95% 80% at 94% 4%, rgba(52, 211, 153, 0.30) 0%, rgba(52, 211, 153, 0) 54%),
-    radial-gradient(90% 85% at 78% 92%, rgba(56, 189, 248, 0.28) 0%, rgba(56, 189, 248, 0) 58%),
-    radial-gradient(85% 75% at 12% 88%, rgba(129, 140, 248, 0.24) 0%, rgba(129, 140, 248, 0) 56%),
-    linear-gradient(165deg, #e7f0ff 0%, #eff7fb 46%, #e8f1fb 100%);
+    radial-gradient(110% 80% at 10% -6%, rgba(96, 165, 250, 0.25) 0%, rgba(96, 165, 250, 0) 56%),
+    radial-gradient(90% 75% at 92% 4%, rgba(52, 211, 153, 0.22) 0%, rgba(52, 211, 153, 0) 54%),
+    radial-gradient(85% 80% at 78% 92%, rgba(56, 189, 248, 0.20) 0%, rgba(56, 189, 248, 0) 58%),
+    linear-gradient(168deg, #edf3fd 0%, #f4f9fc 48%, #edf3fa 100%);
   background-attachment: fixed;
 }
 
@@ -76,9 +75,9 @@ body {
 .liquid-orb {
   position: absolute;
   border-radius: 9999px;
-  filter: blur(72px);
+  filter: blur(84px);
   will-change: transform;
-  opacity: 0.9;
+  opacity: 0.72;
 }
 
 .liquid-orb-1 {
@@ -626,9 +625,9 @@ html.high-contrast :focus-visible { outline-color: #000; outline-width: 4px; }
   pointer-events: none;
   z-index: 0;
   background-image:
-    linear-gradient(to right, rgba(255, 255, 255, 0.48) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.48) 1px, transparent 1px);
-  background-size: 40px 40px;
+    linear-gradient(to right, rgba(255, 255, 255, 0.38) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.38) 1px, transparent 1px);
+  background-size: 44px 44px;
   mask-image: radial-gradient(75% 75% at 50% 24%, #000 18%, transparent 78%);
   -webkit-mask-image: radial-gradient(75% 75% at 50% 24%, #000 18%, transparent 78%);
 }

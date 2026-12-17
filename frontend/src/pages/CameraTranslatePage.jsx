@@ -16,7 +16,7 @@ function composeLocal(words) {
   return s[0].toUpperCase() + s.slice(1) + ('.?!'.includes(s.at(-1)) ? '' : '.')
 }
 
-export default function CameraTranslatePage() {
+export default function CameraTranslatePage({ embedded = false }) {
   const navigate = useNavigate()
   const [mode, setMode] = useState('words') // 'words' | 'dactyl'
   const [words, setWords] = useState([])
@@ -207,21 +207,36 @@ export default function CameraTranslatePage() {
   )
 
   return (
-    <div className="container-page py-5 sm:py-8 lg:py-10">
-      <div className="mb-5 flex flex-col gap-4 sm:mb-6 lg:flex-row lg:items-end lg:justify-between">
-        <div>
-          <span className="glass-pill inline-flex items-center rounded-full px-3.5 py-1 text-xs font-semibold text-brand-800">
-            1-yo‘nalish · Real vaqt · {modelInfo?.num_signs || 119} ta ishora tayyor
-          </span>
-          <h1 className="mt-2 section-title">Imo-ishoradan o‘zbek tiliga tarjima</h1>
-          <p className="mt-1 text-sm text-ink-soft sm:text-base">
-            Kamerani yoqing va o‘zbek imo-ishora tilida so‘z/iboralar ko‘rsating yoki daktil alifbosida harflab yozing.
+    <div className={embedded ? '' : 'container-page py-6 sm:py-9 lg:py-11'}>
+      {!embedded && (
+        <div className="mb-6">
+          <h1 className="section-title">Kameradan matnga tarjima</h1>
+          <p className="mt-1.5 text-sm text-ink-soft sm:text-base">
+            Kamerani yoqing va o‘zbek imo-ishora tilida so‘z yoki harflarni ko‘rsating.
           </p>
         </div>
+      )}
 
-        {/* Tanib olish rejimi: So'zlar yoki Daktil alifbosi */}
+      {modelInfo && !modelInfo.trained && (
+        <div role="alert" className="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-amber-300 bg-amber-50/85 p-5 text-amber-950 backdrop-blur-md">
+          <div className="flex items-start gap-3">
+            <AlertTriangle className="mt-0.5 h-6 w-6 shrink-0 text-amber-600" aria-hidden="true" />
+            <div>
+              <p className="font-bold">Lug‘at bo‘sh — asosiy o‘zbek imo-ishoralari bazasini yuklang</p>
+              <p className="text-sm">«Lug‘at studiyasi» sahifasidan tayyor o‘zbek imo-ishoralarini bir bosishda tiklashingiz mumkin.</p>
+            </div>
+          </div>
+          <Link to="/lugat" className="btn-primary btn-sm shrink-0">Lug‘atga o‘tish</Link>
+        </div>
+      )}
+
+      {/* Ixcham rejim tanlovi: So'zlar yoki Daktil */}
+      <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <p className="text-xs font-medium text-ink-muted sm:text-sm">
+          Tanib olish rejimi: <strong className="text-ink">{mode === 'dactyl' ? 'Harfma-harf (daktil)' : 'So‘z va iboralar'}</strong>
+        </p>
         <div
-          className="glass-segment grid w-full grid-cols-2 rounded-full p-1 sm:inline-flex sm:w-auto sm:p-1.5"
+          className="glass-segment grid w-full grid-cols-2 rounded-full p-1 sm:inline-flex sm:w-auto"
           role="tablist"
           aria-label="Tanib olish rejimi"
         >
@@ -230,7 +245,7 @@ export default function CameraTranslatePage() {
             role="tab"
             aria-selected={mode === 'words'}
             onClick={() => setMode('words')}
-            className={`inline-flex items-center justify-center gap-1.5 rounded-full px-3 py-2 text-xs font-bold transition-all duration-200 sm:gap-2 sm:px-4 sm:text-sm ${
+            className={`inline-flex items-center justify-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-bold transition-all duration-200 sm:text-sm ${
               mode === 'words' ? 'glass-nav-active' : 'text-ink-soft hover:bg-white/45 hover:text-ink'
             }`}
           >
@@ -242,7 +257,7 @@ export default function CameraTranslatePage() {
             role="tab"
             aria-selected={mode === 'dactyl'}
             onClick={() => setMode('dactyl')}
-            className={`inline-flex items-center justify-center gap-1.5 rounded-full px-3 py-2 text-xs font-bold transition-all duration-200 sm:gap-2 sm:px-4 sm:text-sm ${
+            className={`inline-flex items-center justify-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-bold transition-all duration-200 sm:text-sm ${
               mode === 'dactyl' ? 'glass-nav-active text-accent-700' : 'text-ink-soft hover:bg-white/45 hover:text-ink'
             }`}
           >
@@ -251,19 +266,6 @@ export default function CameraTranslatePage() {
           </button>
         </div>
       </div>
-
-      {modelInfo && !modelInfo.trained && (
-        <div role="alert" className="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-amber-300 bg-amber-50 p-5 text-amber-950">
-          <div className="flex items-start gap-3">
-            <AlertTriangle className="mt-0.5 h-6 w-6 shrink-0 text-amber-600" aria-hidden="true" />
-            <div>
-              <p className="font-bold">Lug‘at bo‘sh — asosiy o‘zbek imo-ishoralari bazasini yuklang</p>
-              <p className="text-sm">«Lug‘at va o‘qitish» sahifasidan 119 ta tayyor o‘zbek imo-ishorasini bir bosishda tiklashingiz mumkin.</p>
-            </div>
-          </div>
-          <Link to="/lugat" className="btn-primary btn-sm shrink-0">Lug‘atga o‘tish</Link>
-        </div>
-      )}
 
       <div className="grid gap-6 lg:grid-cols-12">
         {/* Chap ustun: Kamera */}
@@ -453,31 +455,30 @@ export default function CameraTranslatePage() {
         </div>
       </div>
 
-      {/* O'qitilgan o'zbek imo-ishoralari ma'lumotnomasi */}
-      <section className="card mt-6 p-4 sm:p-5">
-        <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
-          <div className="flex items-start gap-2 sm:items-center">
-            <Sparkles className="mt-0.5 h-5 w-5 shrink-0 text-brand-600 sm:mt-0" aria-hidden="true" />
-            <h2 className="font-display text-sm font-bold text-ink sm:text-base">
-              Modelga yuklangan tayyor o‘zbek imo-ishoralari ({allSigns.length} ta: {wordSigns.length} ta so‘z/ibora + {dactylSigns.length} ta daktil harfi)
-            </h2>
-          </div>
-          <div className="grid grid-cols-2 gap-2 sm:flex sm:items-center">
-            <Link to="/lugat" className="btn-secondary btn-sm">
-              <PlusCircle className="h-4 w-4 shrink-0 text-brand-600" />
-              <span className="truncate">Yangi ishora</span>
-            </Link>
-            <button type="button" onClick={() => setShowGuide((v) => !v)} className="btn-secondary btn-sm">
-              {showGuide ? <ChevronUp className="h-4 w-4 shrink-0" /> : <ChevronDown className="h-4 w-4 shrink-0" />}
-              <span className="truncate">{showGuide ? 'Yashirish' : 'Ro‘yxatni ko‘rish'}</span>
-            </button>
-          </div>
+      {/* Mavjud imo-ishoralar ro'yxati (ochilib-yopiladigan sokin panel) */}
+      <section className="card mt-6 p-4 sm:px-6 sm:py-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <button
+            type="button"
+            onClick={() => setShowGuide((v) => !v)}
+            aria-expanded={showGuide}
+            className="flex flex-1 items-center gap-2 text-left"
+          >
+            <Sparkles className="h-4 w-4 shrink-0 text-brand-600" aria-hidden="true" />
+            <span className="font-display text-sm font-bold text-ink sm:text-base">
+              Tizim taniydigan imo-ishoralar ({allSigns.length} ta)
+            </span>
+          </button>
+          <button type="button" onClick={() => setShowGuide((v) => !v)} className="btn-secondary btn-sm">
+            {showGuide ? <ChevronUp className="h-4 w-4 shrink-0" /> : <ChevronDown className="h-4 w-4 shrink-0" />}
+            <span>{showGuide ? 'Yopish' : 'Ko‘rish'}</span>
+          </button>
         </div>
 
         {showGuide && (
-          <div className="mt-4 space-y-3 border-t border-slate-100 pt-4 text-sm">
+          <div className="mt-4 space-y-4 border-t border-white/65 pt-4 text-sm">
             <div>
-              <p className="font-bold text-ink-soft">So‘zlar, iboralar, savollar va sonlar ({wordSigns.length} ta):</p>
+              <p className="font-semibold text-ink-soft">So‘zlar, iboralar va sonlar ({wordSigns.length} ta):</p>
               <div className="mt-2 flex flex-wrap gap-1.5">
                 {wordSigns.map((s) => (
                   <span key={s.id} className="glass-tile rounded-full px-3 py-1 text-xs font-medium text-ink" title={s.description}>
@@ -487,7 +488,7 @@ export default function CameraTranslatePage() {
               </div>
             </div>
             <div>
-              <p className="font-bold text-ink-soft">O‘zbek daktil alifbosi ({dactylSigns.length} ta harf):</p>
+              <p className="font-semibold text-ink-soft">O‘zbek daktil alifbosi ({dactylSigns.length} ta harf):</p>
               <div className="mt-2 flex flex-wrap gap-1.5">
                 {dactylSigns.map((s) => (
                   <span key={s.id} className="rounded-full border border-accent-200/80 bg-accent-50/75 px-3 py-1 text-xs font-bold text-accent-900 backdrop-blur-sm">
@@ -495,6 +496,11 @@ export default function CameraTranslatePage() {
                   </span>
                 ))}
               </div>
+            </div>
+            <div className="pt-1">
+              <Link to="/lugat" className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand-700 hover:underline">
+                <PlusCircle className="h-3.5 w-3.5" /> Yangi imo-ishora qo‘shish (Lug‘at studiyasi)
+              </Link>
             </div>
           </div>
         )}

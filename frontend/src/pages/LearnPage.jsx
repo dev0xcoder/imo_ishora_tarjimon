@@ -1,7 +1,7 @@
 import {
-  AlertCircle, ArrowLeft, ArrowRight, BookOpen, Camera, CheckCircle2, Clock, GraduationCap,
+  AlertCircle, ArrowLeft, ArrowRight, BookOpen, Camera, CheckCircle2, Clock,
   Hand, Hash, Heart, HelpCircle, Home, Loader2, MessageCircle, MessagesSquare, Pause, Play,
-  Repeat, RotateCcw, Search, ShieldCheck, Sparkles, Type, Volume2,
+  Repeat, RotateCcw, Search, Type, Volume2,
 } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
@@ -264,43 +264,37 @@ export default function LearnPage() {
   const isCompactGrid = activeCategory.id === 'alifbo' || activeCategory.id === 'raqamlar'
 
   return (
-    <div className="container-page py-5 sm:py-8 lg:py-10">
-      {/* Yuqori sarlavha va umumiy o'zlashtirish ko'rsatkichi */}
-      <div className="mb-5 flex flex-col gap-4 sm:mb-6 lg:flex-row lg:items-end lg:justify-between">
+    <div className="container-page py-6 sm:py-9 lg:py-11">
+      {/* Sarlavha va ixcham o'zlashtirish ko'rsatkichi */}
+      <div className="mb-6 flex flex-col gap-4 sm:mb-7 lg:flex-row lg:items-end lg:justify-between">
         <div>
-          <span className="glass-pill inline-flex max-w-full items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold text-brand-800">
-            <GraduationCap className="h-3.5 w-3.5 shrink-0 text-brand-600" aria-hidden="true" />
-            <span>Bosqichma-bosqich o‘quv kursi · Haqiqiy O‘zbek imo-ishora tili</span>
-          </span>
-          <h1 className="mt-2 section-title">Imo-ishoralarni o‘rganish</h1>
-          <p className="mt-1 max-w-2xl text-sm text-ink-soft sm:text-base">
-            O‘zbek imo-ishora tilini noldan o‘rganing: 3D tarjimon yordamida har bir harf, so‘z va suhbatni
-            sekinlashtirib hamda yaqinlashtirib mashq qiling.
+          <h1 className="section-title">Imo-ishoralarni o‘rganish</h1>
+          <p className="mt-1.5 max-w-2xl text-sm text-ink-soft sm:text-base">
+            Mavzuni tanlang, 3D avatar harakatini sekinlashtirib kuzating va bosqichma-bosqich o‘rganing.
           </p>
         </div>
 
-        <div className="card flex items-center justify-between gap-4 px-4 py-3 sm:min-w-[260px]">
+        <div className="card flex items-center gap-4 px-4 py-3 sm:min-w-[250px]">
           <div className="min-w-0 flex-1">
             <div className="flex items-center justify-between gap-2 text-xs font-semibold text-ink-soft">
-              <span>O‘zlashtirish jarayoni</span>
-              <span className="font-bold text-brand-700">
+              <span>O‘zlashtirish</span>
+              <span className="font-bold tabular-nums text-brand-700">
                 {totalDone} / {totalReady} ({progressPct}%)
               </span>
             </div>
-            <div className="glass-well mt-2 h-2.5 w-full overflow-hidden rounded-full">
+            <div className="glass-well mt-2 h-2 w-full overflow-hidden rounded-full">
               <div
-                className="h-full rounded-full bg-gradient-to-r from-brand-500 via-sky-500 to-accent-500 transition-all duration-300"
+                className="h-full rounded-full bg-gradient-to-r from-brand-500 to-accent-500 transition-all duration-300"
                 style={{ width: `${progressPct}%` }}
               />
             </div>
           </div>
-          <Sparkles className="h-5 w-5 shrink-0 text-accent-600" aria-hidden="true" />
         </div>
       </div>
 
-      {/* 7 ta o'rganish kategoriyasi */}
+      {/* 7 ta mavzu — ixcham va yengil navigatsiya qatori */}
       <div
-        className="mb-5 flex gap-2 overflow-x-auto pb-1.5 sm:mb-6 sm:grid sm:grid-cols-4 sm:gap-2.5 sm:overflow-visible sm:pb-0 lg:grid-cols-7"
+        className="mb-6 flex gap-2 overflow-x-auto pb-1.5 sm:grid sm:grid-cols-4 sm:gap-2 sm:overflow-visible sm:pb-0 lg:grid-cols-7"
         role="tablist"
         aria-label="O‘rganish kategoriyalari"
       >
@@ -314,25 +308,22 @@ export default function LearnPage() {
               role="tab"
               aria-selected={isActive}
               onClick={() => handleSelectCategory(cat.id)}
-              className={`flex min-w-[132px] shrink-0 flex-col items-start gap-1.5 rounded-[22px] border p-3 text-left transition-all duration-200 sm:min-w-0 ${
+              className={`flex min-w-[126px] shrink-0 flex-col items-start gap-1 rounded-[20px] border px-3 py-2.5 text-left transition-all duration-200 sm:min-w-0 ${
                 isActive
-                  ? 'glass-nav-active -translate-y-0.5 ring-2 ring-brand-400/40'
-                  : 'glass-tile text-ink-soft hover:-translate-y-0.5'
+                  ? 'glass-nav-active ring-1 ring-brand-300/60'
+                  : 'glass-tile text-ink-soft hover:text-ink'
               }`}
             >
               <div className="flex w-full items-center justify-between gap-1">
-                <span
-                  className={`flex h-8 w-8 items-center justify-center rounded-xl transition ${
-                    isActive ? 'glass-icon-brand text-white' : 'bg-white/75 text-brand-600 shadow-glass-sm'
-                  }`}
-                >
-                  <Icon className="h-4 w-4" aria-hidden="true" />
-                </span>
-                <span className="text-[11px] font-bold text-ink-muted">
-                  {cat.doneCount > 0 ? `${cat.doneCount}/${cat.readyCount}` : `${cat.readyCount} ta`}
+                <Icon
+                  className={`h-4 w-4 shrink-0 ${isActive ? 'text-brand-600' : 'text-ink-muted'}`}
+                  aria-hidden="true"
+                />
+                <span className="text-[11px] font-semibold tabular-nums text-ink-muted">
+                  {cat.doneCount > 0 ? `${cat.doneCount}/${cat.readyCount}` : `${cat.readyCount}`}
                 </span>
               </div>
-              <span className="font-display text-xs font-extrabold leading-tight text-ink sm:text-[13px]">
+              <span className="font-display text-xs font-bold leading-tight text-ink">
                 {cat.title}
               </span>
             </button>
@@ -343,24 +334,18 @@ export default function LearnPage() {
       {/* Asosiy 2 ustunli dars studiyasi */}
       <div className="grid gap-5 sm:gap-6 lg:grid-cols-12">
         {/* Chap / Asosiy ustun: Faol dars va 3D Avatar */}
-        <div ref={stageRef} className="min-w-0 scroll-mt-20 lg:col-span-7">
+        <div ref={stageRef} className="min-w-0 scroll-mt-24 lg:col-span-7">
           <section className="card overflow-hidden p-4 sm:p-6" aria-labelledby="faol-dars-sarlavha">
             {/* Dars sarlavhasi va harakat tugmalari */}
             <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
               <div className="min-w-0">
-                <div className="flex flex-wrap items-center gap-1.5">
-                  <span className="badge bg-brand-50/75 text-brand-800">{activeCategory.title}</span>
-                  <span className="badge bg-white/65 text-ink-soft">
-                    Dars {lessonIndex + 1} / {activeCategory.lessons.length}
-                  </span>
-                  {activeLesson?.ready ? (
-                    <span className="badge bg-accent-50/80 text-accent-800">
-                      <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-                      Haqiqiy UzSL
-                    </span>
-                  ) : (
-                    <span className="badge bg-amber-50/80 text-amber-900">
-                      <Clock className="h-3.5 w-3.5" aria-hidden="true" />
+                <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-ink-muted">
+                  <span>{activeCategory.title}</span>
+                  <span aria-hidden="true">·</span>
+                  <span>Dars {lessonIndex + 1} / {activeCategory.lessons.length}</span>
+                  {!activeLesson?.ready && (
+                    <span className="badge bg-amber-50/85 text-amber-900">
+                      <Clock className="h-3 w-3" aria-hidden="true" />
                       Yozuv kutilmoqda
                     </span>
                   )}
@@ -368,7 +353,7 @@ export default function LearnPage() {
 
                 <h2
                   id="faol-dars-sarlavha"
-                  className="mt-2 break-words font-display text-2xl font-extrabold text-ink sm:text-3xl"
+                  className="mt-1 break-words font-display text-2xl font-extrabold text-ink sm:text-3xl"
                 >
                   {activeLesson?.title}
                 </h2>
@@ -754,24 +739,20 @@ export default function LearnPage() {
             )}
           </aside>
 
-          {/* O'rgangandan so'ng jonli amaliyot bloki */}
-          <div className="glass-dark p-5 text-white sm:p-6">
-            <h3 className="font-display text-base font-bold sm:text-lg">
-              O‘rganganingizni kamerada sinab ko‘ring!
+          {/* O'rgangandan so'ng amaliyot bloki (sokin va yengil) */}
+          <div className="card p-5">
+            <h3 className="font-display text-base font-bold text-ink">
+              O‘rganganingizni amalda sinab ko‘ring
             </h3>
-            <p className="mt-1.5 text-xs leading-relaxed text-slate-200 sm:text-sm">
-              3D avatardan harakatni o‘rganganingizdan so‘ng kamera bo‘limida o‘zingiz ko‘rsating — sun’iy intellekt
-              to‘g‘ri bajarganingizni real vaqtda aniqlab beradi.
+            <p className="mt-1 text-xs leading-relaxed text-ink-soft sm:text-sm">
+              Harakatni kamerada ko‘rsatib tekshiring yoki tarjimonda gap tuzib ko‘ring.
             </p>
             <div className="mt-4 flex flex-wrap gap-2">
-              <Link to="/kamera" className="btn-glass-light btn-sm">
+              <Link to="/kamera" className="btn-primary btn-sm">
                 <Camera className="h-4 w-4" aria-hidden="true" />
                 Kamerada mashq qilish
               </Link>
-              <Link
-                to="/matn"
-                className="btn btn-sm border border-white/25 bg-white/15 text-white backdrop-blur-md hover:bg-white/25"
-              >
+              <Link to="/tarjima" className="btn-secondary btn-sm">
                 <BookOpen className="h-4 w-4" aria-hidden="true" />
                 Gap tuzib sinash
               </Link>
