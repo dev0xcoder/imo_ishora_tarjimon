@@ -9,15 +9,27 @@ export function AccessibilityProvider({ children }) {
   const [prefs, setPrefs] = useState(() => {
     try {
       const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}')
-      return { fontScale: saved.fontScale || 1, highContrast: !!saved.highContrast }
+      return {
+        fontScale: saved.fontScale || 1,
+        highContrast: !!saved.highContrast,
+        theme: saved.theme === 'dark' ? 'dark' : 'light',
+      }
     } catch {
-      return { fontScale: 1, highContrast: false }
+      return { fontScale: 1, highContrast: false, theme: 'light' }
     }
   })
 
   useEffect(() => {
-    document.documentElement.style.setProperty('--font-scale', String(prefs.fontScale))
-    document.documentElement.classList.toggle('high-contrast', prefs.highContrast)
+    const root = document.documentElement
+    const isDark = prefs.theme === 'dark' && !prefs.highContrast
+    root.style.setProperty('--font-scale', String(prefs.fontScale))
+    root.classList.remove('pastel')
+    root.classList.toggle('high-contrast', prefs.highContrast)
+    root.classList.toggle('dark', isDark)
+    const metaTheme = document.querySelector('meta[name="theme-color"]')
+    if (metaTheme) {
+      metaTheme.setAttribute('content', prefs.highContrast ? '#ffffff' : isDark ? '#0a0d12' : '#edf3fd')
+    }
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(prefs))
     } catch {
@@ -38,8 +50,23 @@ export function AccessibilityProvider({ children }) {
 
   const toggleContrast = () => setPrefs((p) => ({ ...p, highContrast: !p.highContrast }))
 
+  const setTheme = (nextTheme) => {
+    const normalized = nextTheme === 'dark' ? 'dark' : 'light'
+    setPrefs((p) => ({ ...p, theme: normalized, highContrast: false }))
+  }
+
+  const toggleTheme = () => {
+    setPrefs((p) => ({
+      ...p,
+      theme: p.theme === 'dark' ? 'light' : 'dark',
+      highContrast: false,
+    }))
+  }
+
   return (
-    <AccessibilityContext.Provider value={{ ...prefs, setFontScale, cycleFont, toggleContrast }}>
+    <AccessibilityContext.Provider
+      value={{ ...prefs, setFontScale, cycleFont, toggleContrast, setTheme, toggleTheme }}
+    >
       {children}
     </AccessibilityContext.Provider>
   )

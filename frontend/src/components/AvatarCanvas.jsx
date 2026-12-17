@@ -1,6 +1,7 @@
 import { Eye, Hand, Loader2, Rotate3d } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { AvatarScene } from '../avatar/AvatarScene'
+import LiquidTrack from './LiquidTrack'
 
 const VIEW_MODES = [
   { id: 'front', label: 'Oldidan', shortLabel: 'Oldidan', Icon: Eye, title: 'To‘g‘ridan ko‘rinish' },
@@ -86,8 +87,12 @@ export default function AvatarCanvas({ player, overlayText = '', defaultView = '
         </div>
       )}
 
-      {/* Kamera rakursini tanlash paneli */}
-      <div
+      {/* Kamera rakursini tanlash paneli — sirpanuvchi to'q shisha linza bilan */}
+      <LiquidTrack
+        variant="dark"
+        activeKey={viewMode}
+        scrubbable
+        onSelectKey={handleSelectView}
         className="glass-dark-pill absolute left-2.5 right-2.5 top-2.5 grid grid-cols-3 items-center gap-1 rounded-full p-1 sm:left-3 sm:right-auto sm:top-3 sm:flex sm:flex-wrap"
         role="group"
         aria-label="3D kamera rakursi"
@@ -99,11 +104,11 @@ export default function AvatarCanvas({ player, overlayText = '', defaultView = '
               key={id}
               type="button"
               title={title}
+              data-liquid-key={id}
+              data-liquid-active={active ? 'true' : undefined}
               onClick={() => handleSelectView(id)}
-              className={`inline-flex items-center justify-center gap-1 rounded-full px-2 py-1.5 text-[11px] font-semibold transition-all duration-200 sm:gap-1 sm:px-2.5 sm:text-[11.5px] ${
-                active
-                  ? 'bg-white/25 text-white shadow-[inset_0_1px_1px_rgba(255,255,255,0.48),0_4px_12px_rgba(14,165,233,0.35)] ring-1 ring-white/40'
-                  : 'text-slate-200/90 hover:bg-white/10 hover:text-white'
+              className={`inline-flex select-none items-center justify-center gap-1 rounded-full px-2 py-1.5 text-[11px] font-semibold transition-colors duration-200 sm:gap-1 sm:px-2.5 sm:text-[11.5px] ${
+                active ? 'text-white' : 'text-slate-200/85 hover:text-white'
               }`}
             >
               <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
@@ -112,7 +117,7 @@ export default function AvatarCanvas({ player, overlayText = '', defaultView = '
             </button>
           )
         })}
-      </div>
+      </LiquidTrack>
 
       {overlayText && (
         <div

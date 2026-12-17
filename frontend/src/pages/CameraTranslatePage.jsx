@@ -6,6 +6,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { api } from '../api/client'
 import CameraStage from '../components/CameraStage'
+import LiquidTrack from '../components/LiquidTrack'
 import { SignSegmenter } from '../lib/segmenter'
 import { copyText, speak, stopSpeaking } from '../lib/speech'
 
@@ -235,7 +236,10 @@ export default function CameraTranslatePage({ embedded = false }) {
         <p className="text-xs font-medium text-ink-muted sm:text-sm">
           Tanib olish rejimi: <strong className="text-ink">{mode === 'dactyl' ? 'Harfma-harf (daktil)' : 'So‘z va iboralar'}</strong>
         </p>
-        <div
+        <LiquidTrack
+          activeKey={mode}
+          scrubbable
+          onSelectKey={setMode}
           className="glass-segment grid w-full grid-cols-2 rounded-full p-1 sm:inline-flex sm:w-auto"
           role="tablist"
           aria-label="Tanib olish rejimi"
@@ -243,10 +247,12 @@ export default function CameraTranslatePage({ embedded = false }) {
           <button
             type="button"
             role="tab"
+            data-liquid-key="words"
+            data-liquid-active={mode === 'words' ? 'true' : undefined}
             aria-selected={mode === 'words'}
             onClick={() => setMode('words')}
-            className={`inline-flex items-center justify-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-bold transition-all duration-200 sm:text-sm ${
-              mode === 'words' ? 'glass-nav-active' : 'text-ink-soft hover:bg-white/45 hover:text-ink'
+            className={`inline-flex select-none items-center justify-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-bold transition-colors duration-200 sm:text-sm ${
+              mode === 'words' ? 'text-brand-700' : 'text-ink-soft hover:text-ink'
             }`}
           >
             <Hand className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -255,16 +261,18 @@ export default function CameraTranslatePage({ embedded = false }) {
           <button
             type="button"
             role="tab"
+            data-liquid-key="dactyl"
+            data-liquid-active={mode === 'dactyl' ? 'true' : undefined}
             aria-selected={mode === 'dactyl'}
             onClick={() => setMode('dactyl')}
-            className={`inline-flex items-center justify-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-bold transition-all duration-200 sm:text-sm ${
-              mode === 'dactyl' ? 'glass-nav-active text-accent-700' : 'text-ink-soft hover:bg-white/45 hover:text-ink'
+            className={`inline-flex select-none items-center justify-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-bold transition-colors duration-200 sm:text-sm ${
+              mode === 'dactyl' ? 'text-accent-700' : 'text-ink-soft hover:text-ink'
             }`}
           >
             <Keyboard className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span className="truncate">Daktil ({dactylSigns.length || 29})</span>
           </button>
-        </div>
+        </LiquidTrack>
       </div>
 
       <div className="grid gap-6 lg:grid-cols-12">

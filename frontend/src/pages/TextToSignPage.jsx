@@ -7,6 +7,7 @@ import { api } from '../api/client'
 import { buildTimeline, prepareClip } from '../avatar/skeleton'
 import { TimelinePlayer } from '../avatar/TimelinePlayer'
 import AvatarCanvas from '../components/AvatarCanvas'
+import LiquidTrack from '../components/LiquidTrack'
 import { SPEEDS } from '../config'
 import { speak } from '../lib/speech'
 
@@ -323,7 +324,10 @@ export default function TextToSignPage({ embedded = false }) {
                 </div>
 
                 {/* Tezlikni boshqarish */}
-                <div
+                <LiquidTrack
+                  activeKey={pState.speed}
+                  scrubbable
+                  onSelectKey={(val) => player.setSpeed(Number(val))}
                   className="glass-segment grid w-full grid-cols-6 items-center gap-1 rounded-full p-1 sm:ml-auto sm:flex sm:w-auto sm:flex-wrap"
                   role="group"
                   aria-label="Animatsiya tezligi"
@@ -332,15 +336,17 @@ export default function TextToSignPage({ embedded = false }) {
                     <button
                       key={sp}
                       type="button"
+                      data-liquid-key={sp}
+                      data-liquid-active={pState.speed === sp ? 'true' : undefined}
                       onClick={() => player.setSpeed(sp)}
-                      className={`rounded-full px-1.5 py-2 text-center text-xs font-bold transition sm:px-2.5 sm:py-1.5 ${
-                        pState.speed === sp ? 'glass-nav-active' : 'text-ink-soft hover:bg-white/50 hover:text-ink'
+                      className={`select-none rounded-full px-1.5 py-2 text-center text-xs font-bold transition-colors sm:px-2.5 sm:py-1.5 ${
+                        pState.speed === sp ? 'text-brand-700' : 'text-ink-soft hover:text-ink'
                       }`}
                     >
                       {sp}×
                     </button>
                   ))}
-                </div>
+                </LiquidTrack>
               </div>
             </div>
           </div>

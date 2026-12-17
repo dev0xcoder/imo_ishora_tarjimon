@@ -9,6 +9,7 @@ import { buildTimeline, prepareClip } from '../avatar/skeleton'
 import { TimelinePlayer } from '../avatar/TimelinePlayer'
 import AvatarCanvas from '../components/AvatarCanvas'
 import CameraStage from '../components/CameraStage'
+import LiquidTrack from '../components/LiquidTrack'
 import { CATEGORY_LABELS } from '../config'
 import { measureFps, trimInactive } from '../lib/landmarks'
 
@@ -526,27 +527,29 @@ export default function DictionaryPage() {
                     <h2 className="break-words font-display text-xl font-extrabold text-ink sm:text-2xl">«{selected.word}»</h2>
                     {selected.description && <p className="text-sm text-ink-soft">{selected.description}</p>}
                   </div>
-                  <div className="glass-segment grid w-full grid-cols-2 rounded-full p-1 sm:flex sm:w-auto">
+                  <LiquidTrack activeKey={tab} className="glass-segment grid w-full grid-cols-2 rounded-full p-1 sm:flex sm:w-auto">
                     <button
                       type="button"
+                      data-liquid-active={tab === 'record' ? 'true' : undefined}
                       onClick={() => setTab('record')}
-                      className={`rounded-full px-3 py-2 text-center text-xs font-bold transition sm:px-4 sm:text-sm ${
-                        tab === 'record' ? 'glass-nav-active' : 'text-ink-soft hover:bg-white/45 hover:text-ink'
+                      className={`select-none rounded-full px-3 py-2 text-center text-xs font-bold transition-colors sm:px-4 sm:text-sm ${
+                        tab === 'record' ? 'text-brand-700' : 'text-ink-soft hover:text-ink'
                       }`}
                     >
                       Kamera orqali yozish
                     </button>
                     <button
                       type="button"
+                      data-liquid-active={tab === 'preview' ? 'true' : undefined}
                       onClick={() => handlePreviewSign(selected.id)}
                       disabled={!samples.length}
-                      className={`rounded-full px-3 py-2 text-center text-xs font-bold transition disabled:opacity-40 sm:px-4 sm:text-sm ${
-                        tab === 'preview' ? 'glass-nav-active' : 'text-ink-soft hover:bg-white/45 hover:text-ink'
+                      className={`select-none rounded-full px-3 py-2 text-center text-xs font-bold transition-colors disabled:opacity-40 sm:px-4 sm:text-sm ${
+                        tab === 'preview' ? 'text-brand-700' : 'text-ink-soft hover:text-ink'
                       }`}
                     >
                       3D avatarda ko‘rish
                     </button>
-                  </div>
+                  </LiquidTrack>
                 </div>
 
                 {tab === 'record' ? (

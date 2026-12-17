@@ -1,5 +1,6 @@
 import { Camera, MessageSquareText } from 'lucide-react'
 import { useLocation, useNavigate } from 'react-router-dom'
+import LiquidTrack from '../components/LiquidTrack'
 import CameraTranslatePage from './CameraTranslatePage'
 import TextToSignPage from './TextToSignPage'
 
@@ -31,7 +32,10 @@ export default function TranslatePage({ initialMode = 'text' }) {
           </p>
         </div>
 
-        <div
+        <LiquidTrack
+          activeKey={mode}
+          scrubbable
+          onSelectKey={switchMode}
           className="glass-segment grid w-full grid-cols-2 rounded-full p-1 sm:inline-flex sm:w-auto sm:p-1.5"
           role="tablist"
           aria-label="Tarjima yo‘nalishi"
@@ -39,10 +43,12 @@ export default function TranslatePage({ initialMode = 'text' }) {
           <button
             type="button"
             role="tab"
+            data-liquid-key="text"
+            data-liquid-active={mode === 'text' ? 'true' : undefined}
             aria-selected={mode === 'text'}
             onClick={() => switchMode('text')}
-            className={`inline-flex items-center justify-center gap-1.5 rounded-full px-3 py-2.5 text-xs font-bold transition-all duration-200 sm:gap-2 sm:px-5 sm:text-sm ${
-              mode === 'text' ? 'glass-nav-active' : 'text-ink-soft hover:bg-white/45 hover:text-ink'
+            className={`inline-flex select-none items-center justify-center gap-1.5 rounded-full px-3 py-2.5 text-xs font-bold transition-colors duration-200 sm:gap-2 sm:px-5 sm:text-sm ${
+              mode === 'text' ? 'text-brand-700' : 'text-ink-soft hover:text-ink'
             }`}
           >
             <MessageSquareText className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -52,17 +58,19 @@ export default function TranslatePage({ initialMode = 'text' }) {
           <button
             type="button"
             role="tab"
+            data-liquid-key="camera"
+            data-liquid-active={mode === 'camera' ? 'true' : undefined}
             aria-selected={mode === 'camera'}
             onClick={() => switchMode('camera')}
-            className={`inline-flex items-center justify-center gap-1.5 rounded-full px-3 py-2.5 text-xs font-bold transition-all duration-200 sm:gap-2 sm:px-5 sm:text-sm ${
-              mode === 'camera' ? 'glass-nav-active' : 'text-ink-soft hover:bg-white/45 hover:text-ink'
+            className={`inline-flex select-none items-center justify-center gap-1.5 rounded-full px-3 py-2.5 text-xs font-bold transition-colors duration-200 sm:gap-2 sm:px-5 sm:text-sm ${
+              mode === 'camera' ? 'text-brand-700' : 'text-ink-soft hover:text-ink'
             }`}
           >
             <Camera className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span className="sm:hidden">Kamera → Matn</span>
             <span className="hidden sm:inline">Kameradan matnga</span>
           </button>
-        </div>
+        </LiquidTrack>
       </div>
 
       {mode === 'text' ? <TextToSignPage embedded /> : <CameraTranslatePage embedded />}

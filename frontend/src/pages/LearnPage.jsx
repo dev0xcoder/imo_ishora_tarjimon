@@ -9,6 +9,7 @@ import { api } from '../api/client'
 import { buildTimeline, prepareClip } from '../avatar/skeleton'
 import { TimelinePlayer } from '../avatar/TimelinePlayer'
 import AvatarCanvas from '../components/AvatarCanvas'
+import LiquidTrack from '../components/LiquidTrack'
 import { LEARNING_CATEGORIES, LEARNING_SPEEDS, normalizeSignKey } from '../data/learningCurriculum'
 import { speak } from '../lib/speech'
 
@@ -284,7 +285,7 @@ export default function LearnPage() {
             </div>
             <div className="glass-well mt-2 h-2 w-full overflow-hidden rounded-full">
               <div
-                className="h-full rounded-full bg-gradient-to-r from-brand-500 to-accent-500 transition-all duration-300"
+                className="glass-progress-fill h-full rounded-full transition-all duration-300"
                 style={{ width: `${progressPct}%` }}
               />
             </div>
@@ -505,7 +506,10 @@ export default function LearnPage() {
                       <span className="text-[11px] font-bold uppercase tracking-wide text-ink-muted">
                         Tezlik:
                       </span>
-                      <div
+                      <LiquidTrack
+                        activeKey={pState.speed}
+                        scrubbable
+                        onSelectKey={(val) => player.setSpeed(Number(val))}
                         className="glass-segment grid grid-cols-5 gap-1 rounded-full p-1 sm:flex"
                         role="group"
                         aria-label="Harakat tezligini sekinlashtirish"
@@ -515,17 +519,19 @@ export default function LearnPage() {
                             key={sp.value}
                             type="button"
                             title={sp.hint}
+                            data-liquid-key={sp.value}
+                            data-liquid-active={pState.speed === sp.value ? 'true' : undefined}
                             onClick={() => player.setSpeed(sp.value)}
-                            className={`rounded-full px-2 py-1.5 text-center text-xs font-bold transition sm:px-2.5 ${
+                            className={`select-none rounded-full px-2 py-1.5 text-center text-xs font-bold transition-colors sm:px-2.5 ${
                               pState.speed === sp.value
-                                ? 'glass-nav-active'
-                                : 'text-ink-soft hover:bg-white/50 hover:text-ink'
+                                ? 'text-brand-700'
+                                : 'text-ink-soft hover:text-ink'
                             }`}
                           >
                             {sp.label}
                           </button>
                         ))}
-                      </div>
+                      </LiquidTrack>
                     </div>
                   </div>
                 </div>

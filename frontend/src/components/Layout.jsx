@@ -1,11 +1,12 @@
 import {
-  ArrowRight, BookOpen, Contrast, GraduationCap, Hand, History, Home, Info,
+  ArrowRight, BookOpen, Contrast, GraduationCap, Hand, Home, Info,
   Languages, SlidersHorizontal, Type,
 } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { FONT_SCALES, useAccessibility } from '../context/AccessibilityContext'
-import HistoryDrawer from './HistoryDrawer'
+import LiquidToggle from './LiquidToggle'
+import LiquidTrack from './LiquidTrack'
 
 const NAV_ITEMS = [
   {
@@ -40,17 +41,48 @@ const NAV_ITEMS = [
 
 export default function Layout({ children }) {
   const [settingsOpen, setSettingsOpen] = useState(false)
-  const [historyOpen, setHistoryOpen] = useState(false)
-  const { fontScale, highContrast, setFontScale, toggleContrast } = useAccessibility()
+  const [dockCompact, setDockCompact] = useState(false)
+  const { fontScale, highContrast, theme, setFontScale, toggleContrast, toggleTheme } = useAccessibility()
+  const isDark = theme === 'dark' && !highContrast
   const settingsRef = useRef(null)
-  const navigate = useNavigate()
+  const lastScrollY = useRef(0)
   const location = useLocation()
+  const navigate = useNavigate()
+  const activeNavKey = NAV_ITEMS.find((item) => item.match(location.pathname))?.to || ''
 
-  // Sahifa o'zgarganda oynalarni yopish va sahifa tepasiga qaytish
+  // Sahifa o'zgarganda oynani yopish, dock'ni kengaytirish va tepaga qaytish
   useEffect(() => {
     setSettingsOpen(false)
+    setDockCompact(false)
+    lastScrollY.current = 0
     window.scrollTo(0, 0)
   }, [location.pathname])
+
+  // Telefonda pastga aylantirganda pastki dock'ni ixchamlashtirish (iOS minimize-on-scroll)
+  useEffect(() => {
+    let ticking = false
+    const onScroll = () => {
+      if (ticking) return
+      ticking = true
+      requestAnimationFrame(() => {
+        const y = Math.max(0, window.scrollY || 0)
+        const delta = y - lastScrollY.current
+        const nearBottom = y + window.innerHeight >= document.documentElement.scrollHeight - 40
+
+        if (y < 48 || nearBottom) {
+          setDockCompact(false)
+        } else if (delta > 8 && y > 80) {
+          setDockCompact(true)
+        } else if (delta < -6) {
+          setDockCompact(false)
+        }
+        lastScrollY.current = y
+        ticking = false
+      })
+    }
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
 
   // Tashqariga bosilganda yoki Escape bosilganda qulaylik oynasini yopish
   useEffect(() => {
@@ -71,13 +103,9 @@ export default function Layout({ children }) {
     }
   }, [settingsOpen])
 
-  const handleSelectText = (text) => {
-    navigate('/matn', { state: { prefill: text } })
-  }
-
   return (
     <div className="relative flex min-h-dvh flex-col">
-      {/* Yorug' va sokin Liquid Glass foni */}
+      {/* Yorug' / Tungi Liquid Glass foni */}
       <div className="liquid-backdrop" aria-hidden="true">
         <div className="liquid-orb liquid-orb-1 animate-orb-a" />
         <div className="liquid-orb liquid-orb-2 animate-orb-b" />
@@ -93,27 +121,32 @@ export default function Layout({ children }) {
         Asosiy qismga o‘tish
       </a>
 
-      <header className="sticky top-2.5 z-40 px-3 sm:top-3.5 sm:px-5 lg:px-6">
-        <div className="glass-nav mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 rounded-full px-2.5 sm:h-[70px] sm:gap-3 sm:px-3.5">
-          {/* Brend */}
+      {/* Yuqori menyu: 3 ta alohida havoda suzuvchi Liquid Glass kapsulasi */}
+      <header className="pointer-events-none sticky top-3 z-40 px-3 sm:top-4 sm:px-5 lg:px-6">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 sm:gap-3">
+          {/* 1-kapsula: Brend */}
           <Link
             to="/"
-            className="flex min-w-0 shrink-0 items-center gap-2.5 pl-0.5 font-display text-base font-extrabold tracking-tight text-ink sm:text-lg"
+            className="glass-nav pointer-events-auto flex h-[54px] min-w-0 shrink-0 items-center gap-2.5 rounded-full pl-2 pr-4 font-display text-base font-extrabold tracking-tight text-ink transition-transform duration-200 active:scale-[.98] sm:h-[58px] sm:pr-5 sm:text-[17px]"
           >
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/65 bg-gradient-to-br from-brand-400 via-brand-600 to-accent-500 text-white shadow-[inset_0_1.5px_1px_rgba(255,255,255,0.68),0_10px_24px_-8px_rgba(29,94,241,0.52)] sm:h-11 sm:w-11">
-              <Hand className="h-5 w-5" aria-hidden="true" />
+            <span className="glass-brand-mark flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-white sm:h-10 sm:w-10">
+              <Hand className="h-[18px] w-[18px] sm:h-5 sm:w-5" aria-hidden="true" />
             </span>
             <span className="min-w-0 leading-tight whitespace-nowrap">
               <span className="block">Imo-ishora</span>
-              <span className="block text-[11px] font-semibold text-brand-700 md:hidden lg:block">
+              <span className="block text-[10.5px] font-semibold text-brand-700 md:hidden lg:block">
                 O‘zbek tarjimoni
               </span>
             </span>
           </Link>
 
-          {/* Asosiy 4 bo'lim (Planshet va Kompyuter) */}
-          <nav
-            className="glass-segment hidden shrink-0 items-center gap-0.5 rounded-full p-1 md:flex lg:gap-1"
+          {/* 2-kapsula: Asosiy 4 bo'lim (Planshet va Kompyuter) — sirpanuvchi Liquid Glass linza bilan */}
+          <LiquidTrack
+            as="nav"
+            activeKey={activeNavKey}
+            scrubbable
+            onSelectKey={(to) => navigate(to)}
+            className="glass-nav pointer-events-auto hidden h-[54px] shrink-0 items-center gap-0.5 rounded-full p-1.5 md:flex sm:h-[58px] lg:gap-1"
             aria-label="Asosiy menyu"
           >
             {NAV_ITEMS.map(({ to, label, icon: Icon, match }) => {
@@ -122,8 +155,11 @@ export default function Layout({ children }) {
                 <NavLink
                   key={to}
                   to={to}
-                  className={`inline-flex min-h-[38px] items-center gap-1.5 whitespace-nowrap rounded-full border border-transparent px-2.5 py-1.5 text-xs font-semibold transition-all duration-200 lg:min-h-[40px] lg:gap-2 lg:px-4 lg:text-sm ${
-                    active ? 'glass-nav-active' : 'text-ink-soft hover:bg-white/45 hover:text-ink'
+                  draggable={false}
+                  data-liquid-key={to}
+                  data-liquid-active={active ? 'true' : undefined}
+                  className={`inline-flex h-full select-none items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-xs font-semibold transition-colors duration-200 lg:gap-2 lg:px-4 lg:text-sm ${
+                    active ? 'text-brand-700' : 'text-ink-soft hover:text-ink'
                   }`}
                 >
                   <Icon className="hidden h-4 w-4 shrink-0 lg:block" aria-hidden="true" />
@@ -131,36 +167,34 @@ export default function Layout({ children }) {
                 </NavLink>
               )
             })}
-          </nav>
+          </LiquidTrack>
 
-          {/* O'ngdagi 2 ta ixcham yordamchi tugma: Tarix va Ko'rinish */}
-          <div className="relative flex shrink-0 items-center gap-1.5 sm:gap-2" ref={settingsRef}>
-            <button
-              type="button"
-              onClick={() => {
-                setSettingsOpen(false)
-                setHistoryOpen(true)
-              }}
-              className="icon-btn"
-              title="Tarjima tarixi"
-              aria-label="Tarjima tarixini ochish"
-            >
-              <History className="h-[19px] w-[19px]" />
-            </button>
+          {/* 3-kapsula: Tungi rejim almashtirgichi va Qulaylik sozlamalari */}
+          <div
+            className="glass-nav pointer-events-auto relative flex h-[54px] shrink-0 items-center gap-1.5 rounded-full px-2 sm:h-[58px] sm:gap-2 sm:px-2.5"
+            ref={settingsRef}
+          >
+            <LiquidToggle
+              checked={isDark}
+              onChange={toggleTheme}
+              showThemeIcons
+              ariaLabel={isDark ? 'Kunduzgi rejimga o‘tish' : 'Tungi Liquid Glass rejimiga o‘tish'}
+              title={isDark ? 'Kunduzgi rejim' : 'Tungi rejim (Qora Liquid Glass)'}
+            />
 
             <button
               type="button"
               onClick={() => setSettingsOpen((v) => !v)}
               aria-expanded={settingsOpen}
               aria-haspopup="dialog"
-              className={`icon-btn ${settingsOpen || highContrast ? 'glass-nav-active' : ''}`}
+              className={`icon-btn !h-9 !w-9 sm:!h-10 sm:!w-10 ${settingsOpen || highContrast ? 'glass-nav-active' : ''}`}
               title="Ko‘rinish va qulaylik"
               aria-label="Ko‘rinish va qulaylik sozlamalari"
             >
-              <SlidersHorizontal className="h-[19px] w-[19px]" />
+              <SlidersHorizontal className="h-[18px] w-[18px]" />
             </button>
 
-            {/* Qulaylik va qo'shimcha sozlamalar oynasi */}
+            {/* Qulaylik sozlamalari oynasi */}
             {settingsOpen && (
               <div
                 role="dialog"
@@ -180,20 +214,21 @@ export default function Layout({ children }) {
                     </span>
                     <span className="tabular-nums text-brand-700">{Math.round(fontScale * 100)}%</span>
                   </div>
-                  <div className="glass-segment mt-2 grid grid-cols-3 gap-1 rounded-full p-1">
+                  <LiquidTrack activeKey={fontScale} className="glass-segment mt-2 grid grid-cols-3 gap-1 rounded-full p-1">
                     {FONT_SCALES.map((sc) => (
                       <button
                         key={sc}
                         type="button"
+                        data-liquid-active={fontScale === sc ? 'true' : undefined}
                         onClick={() => setFontScale(sc)}
-                        className={`rounded-full py-1.5 text-xs font-bold transition ${
-                          fontScale === sc ? 'glass-nav-active' : 'text-ink-soft hover:bg-white/50 hover:text-ink'
+                        className={`rounded-full py-1.5 text-xs font-bold transition-colors ${
+                          fontScale === sc ? 'text-brand-700' : 'text-ink-soft hover:text-ink'
                         }`}
                       >
                         {Math.round(sc * 100)}%
                       </button>
                     ))}
-                  </div>
+                  </LiquidTrack>
                 </div>
 
                 {/* Yuqori kontrast */}
@@ -202,19 +237,12 @@ export default function Layout({ children }) {
                     <Contrast className="h-4 w-4 text-brand-600" aria-hidden="true" />
                     Yuqori kontrast
                   </span>
-                  <button
-                    type="button"
-                    role="switch"
-                    aria-checked={highContrast}
-                    onClick={toggleContrast}
-                    className={`rounded-full px-3.5 py-1.5 text-xs font-bold transition ${
-                      highContrast
-                        ? 'border-2 border-black bg-black text-white'
-                        : 'btn-secondary min-h-0 px-3.5 py-1.5 text-xs'
-                    }`}
-                  >
-                    {highContrast ? 'Yoqiq' : 'O‘chiq'}
-                  </button>
+                  <LiquidToggle
+                    size="sm"
+                    checked={highContrast}
+                    onChange={toggleContrast}
+                    ariaLabel="Yuqori kontrast rejimini yoqish yoki o‘chirish"
+                  />
                 </div>
 
                 {/* Mutaxassislar uchun Lug'at studiyasiga to'g'ridan-to'g'ri o'tish */}
@@ -255,31 +283,40 @@ export default function Layout({ children }) {
         </div>
       </footer>
 
-      {/* Smartfonlar uchun 4 ta aniq bo'limli suzuvchi Liquid Glass dock */}
+      {/* Smartfonlar uchun 4 ta bo'limli suzuvchi Liquid Glass dock (skroll qilganda ixchamlashadi) */}
       <nav
         aria-label="Tezkor mobil navigatsiya"
-        className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 md:hidden"
+        className="pointer-events-none fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 flex justify-center md:hidden"
       >
-        <div className="glass-dock mx-auto grid max-w-sm grid-cols-4 gap-1 rounded-full p-1.5">
+        <LiquidTrack
+          activeKey={activeNavKey}
+          scrubbable
+          onSelectKey={(to) => navigate(to)}
+          data-compact={dockCompact ? 'true' : 'false'}
+          className="glass-dock mobile-dock pointer-events-auto grid w-full grid-cols-4 gap-1 rounded-full"
+        >
           {NAV_ITEMS.map(({ to, shortLabel, icon: Icon, match }) => {
             const active = match(location.pathname)
             return (
               <NavLink
                 key={to}
                 to={to}
-                className={`flex min-h-[50px] flex-col items-center justify-center gap-0.5 rounded-full border border-transparent px-1 py-1 text-[11px] font-bold transition-all duration-200 ${
-                  active ? 'glass-nav-active' : 'text-ink-muted hover:text-ink'
+                draggable={false}
+                data-liquid-key={to}
+                data-liquid-active={active ? 'true' : undefined}
+                aria-label={shortLabel}
+                onClick={() => setDockCompact(false)}
+                className={`mobile-dock-item flex select-none flex-col items-center justify-center rounded-full px-1 font-bold transition-colors duration-200 ${
+                  active ? 'text-brand-700' : 'text-ink-muted hover:text-ink'
                 }`}
               >
-                <Icon className="h-[19px] w-[19px]" aria-hidden="true" />
-                <span className="truncate">{shortLabel}</span>
+                <Icon className="mobile-dock-icon shrink-0" aria-hidden="true" />
+                <span className="mobile-dock-label truncate">{shortLabel}</span>
               </NavLink>
             )
           })}
-        </div>
+        </LiquidTrack>
       </nav>
-
-      <HistoryDrawer open={historyOpen} onClose={() => setHistoryOpen(false)} onSelectTextToSign={handleSelectText} />
     </div>
   )
 }

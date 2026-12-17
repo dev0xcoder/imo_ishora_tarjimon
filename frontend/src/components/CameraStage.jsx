@@ -116,7 +116,7 @@ export default function CameraStage({ onFrame, onActiveChange, overlay, statusBa
         />
 
         {cam.status !== 'on' && (
-          <div className="absolute inset-0 flex flex-col items-center justify-center gap-3.5 bg-[radial-gradient(circle_at_20%_15%,rgba(56,139,253,0.34),transparent_52%),radial-gradient(circle_at_85%_85%,rgba(20,190,130,0.26),transparent_52%),linear-gradient(155deg,#0f1c3a_0%,#0b1326_58%,#091020_100%)] p-5 text-center text-white sm:gap-4 sm:p-6">
+          <div className="camera-idle-stage absolute inset-0 flex flex-col items-center justify-center gap-3.5 p-5 text-center text-white sm:gap-4 sm:p-6">
             <div className="flex h-16 w-16 items-center justify-center rounded-full border border-white/25 bg-white/15 shadow-[inset_0_1.5px_1px_rgba(255,255,255,0.38),0_14px_32px_rgba(0,0,0,0.35)] backdrop-blur-xl sm:h-20 sm:w-20">
               {cam.status === 'requesting' ? <Loader2 className="h-7 w-7 animate-spin sm:h-9 sm:w-9" /> : <Video className="h-7 w-7 sm:h-9 sm:w-9" />}
             </div>

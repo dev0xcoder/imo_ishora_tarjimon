@@ -12,7 +12,11 @@ export default {
           50: '#effef7', 100: '#d9fbec', 200: '#b5f5da', 300: '#7cebbf', 400: '#3cd89d', 500: '#14be82',
           600: '#099a69', 700: '#0a7a56', 800: '#0d6047', 900: '#0c4f3c',
         },
-        ink: { DEFAULT: '#0b1528', soft: '#293852', muted: '#52637f' },
+        ink: {
+          DEFAULT: 'rgb(var(--ink) / <alpha-value>)',
+          soft: 'rgb(var(--ink-soft) / <alpha-value>)',
+          muted: 'rgb(var(--ink-muted) / <alpha-value>)',
+        },
       },
       fontFamily: {
         sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', '"SF Pro Text"', 'ui-sans-serif', 'system-ui', 'Segoe UI', 'Roboto', 'Arial', 'sans-serif'],
