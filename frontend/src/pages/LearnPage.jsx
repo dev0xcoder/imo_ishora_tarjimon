@@ -36,8 +36,8 @@ function loadCompletedSet() {
 }
 
 export default function LearnPage() {
-  const [signs, setSigns] = useState([])
-  const [signsLoading, setSignsLoading] = useState(true)
+  const [signs, setSigns] = useState(() => api.peekSigns() || [])
+  const [signsLoading, setSignsLoading] = useState(() => !api.peekSigns())
   const [activeCatId, setActiveCatId] = useState('alifbo')
   const [lessonIndex, setLessonIndex] = useState(0)
   const [search, setSearch] = useState('')

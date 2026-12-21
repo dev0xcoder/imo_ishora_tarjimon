@@ -26,37 +26,52 @@ export default function AvatarCanvas({ player, overlayText = '', defaultView = '
     setModelReady(false)
     setLoadError(false)
 
-    let scene
-    try {
-      scene = new AvatarScene(host, {
-        onReady: () => setModelReady(true),
-        onError: () => setLoadError(true),
-      })
-      scene.setCameraPreset(defaultView)
-      sceneRef.current = scene
-    } catch (e) {
-      console.error('WebGL xatosi:', e)
-      setLoadError(true)
-      return undefined
-    }
+    let cancelled = false
+    let scene = null
     let raf = 0
-    let last = performance.now()
-    const start = last
 
-    const loop = (now) => {
-      const dt = Math.max(0, Math.min(0.1, (now - last) / 1000))
-      last = now
-      const frame = player?.tick(dt) || player?.rest
-      scene.applyFrame(frame, Math.max(0, (now - start) / 1000), dt)
-      scene.render()
+    // Sahifa almashish va Liquid Glass sirpanish animatsiyasi qotib qolmasligi uchun
+    // WebGL kontekstini ilk kadr chizilgandan so'ng ishga tushiramiz (tezkor o'tganda bekor qilinadi!)
+    const bootDelay = typeof window !== 'undefined' && window.innerWidth < 768 ? 360 : 120
+    const bootTimer = setTimeout(() => {
+      if (cancelled) return
+      try {
+        scene = new AvatarScene(host, {
+          onReady: () => {
+            if (!cancelled) setModelReady(true)
+          },
+          onError: () => {
+            if (!cancelled) setLoadError(true)
+          },
+        })
+        scene.setCameraPreset(defaultView)
+        sceneRef.current = scene
+      } catch (e) {
+        console.error('WebGL xatosi:', e)
+        if (!cancelled) setLoadError(true)
+        return
+      }
+      let last = performance.now()
+      const start = last
+
+      const loop = (now) => {
+        if (cancelled) return
+        const dt = Math.max(0, Math.min(0.1, (now - last) / 1000))
+        last = now
+        const frame = player?.tick(dt) || player?.rest
+        scene.applyFrame(frame, Math.max(0, (now - start) / 1000), dt)
+        scene.render()
+        raf = requestAnimationFrame(loop)
+      }
       raf = requestAnimationFrame(loop)
-    }
-    raf = requestAnimationFrame(loop)
+    }, bootDelay)
 
     return () => {
+      cancelled = true
+      clearTimeout(bootTimer)
       cancelAnimationFrame(raf)
       sceneRef.current = null
-      scene.dispose()
+      scene?.dispose()
     }
   }, [player]) // eslint-disable-line react-hooks/exhaustive-deps
 

@@ -54,6 +54,23 @@ body {
   transition: background-color 0.28s ease, color 0.22s ease;
 }
 
+/* Sahifalar orasida yumshoq va tezkor GPU almashinuv (MeeTube uslubidagi silliq kirish) */
+@keyframes pageStageEnter {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.page-stage-enter {
+  animation: pageStageEnter 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: opacity, transform;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after {
@@ -240,62 +257,87 @@ body {
       0 4px 12px -4px rgba(14, 34, 78, 0.12);
   }
 
-  /* Skroll qilganda ixchamlashuvchi mobil dock (iOS minimize-on-scroll) */
+  /* Skroll qilganda ixchamlashuvchi mobil dock (iOS minimize-on-scroll, doimiy padding + GPU lockstep) */
   .mobile-dock {
     max-width: 348px;
-    padding: 6px;
+    padding: 5px;
+    will-change: max-width, transform;
     transition:
-      max-width 0.34s cubic-bezier(0.22, 1.15, 0.36, 1),
-      padding 0.3s ease,
-      transform 0.32s cubic-bezier(0.22, 1.15, 0.36, 1),
-      opacity 0.25s ease;
+      max-width 0.30s cubic-bezier(0.22, 1.12, 0.36, 1),
+      transform 0.28s cubic-bezier(0.22, 1.12, 0.36, 1);
   }
 
   .mobile-dock-item {
-    min-height: 50px;
-    padding-top: 4px;
-    padding-bottom: 4px;
+    height: 52px;
     gap: 2px;
-    transition: min-height 0.3s ease, padding 0.3s ease, gap 0.25s ease, color 0.2s ease;
+    transition:
+      height 0.30s cubic-bezier(0.22, 1.12, 0.36, 1),
+      gap 0.24s ease,
+      color 0.2s ease;
   }
 
   .mobile-dock-icon {
     width: 19px;
     height: 19px;
-    transition: transform 0.28s cubic-bezier(0.22, 1.15, 0.36, 1);
+    transition: transform 0.26s cubic-bezier(0.22, 1.12, 0.36, 1);
   }
 
   .mobile-dock-label {
     font-size: 11px;
     line-height: 1.15;
-    max-height: 16px;
+    height: 13px;
     opacity: 1;
     transform: translateY(0) scale(1);
     overflow: hidden;
-    transition: max-height 0.26s ease, opacity 0.2s ease, transform 0.24s ease;
+    transition: height 0.24s ease, opacity 0.18s ease, transform 0.22s ease;
   }
 
   .mobile-dock[data-compact='true'] {
-    max-width: 224px;
-    padding: 4px;
-    transform: translateY(4px);
+    max-width: 244px;
+    transform: translate3d(0, 2px, 0);
   }
 
   .mobile-dock[data-compact='true'] .mobile-dock-item {
-    min-height: 38px;
-    padding-top: 2px;
-    padding-bottom: 2px;
+    height: 40px;
     gap: 0;
   }
 
   .mobile-dock[data-compact='true'] .mobile-dock-icon {
-    transform: scale(0.95);
+    transform: scale(0.96);
   }
 
   .mobile-dock[data-compact='true'] .mobile-dock-label {
-    max-height: 0;
+    height: 0;
     opacity: 0;
-    transform: translateY(4px) scale(0.85);
+    transform: translateY(3px) scale(0.8);
+  }
+
+  /* Mobil dock ichidagi linza relslari (dock padding'i = 5px bilan aynan bir xil!) */
+  .liquid-dock-rail {
+    position: absolute;
+    inset: 5px;
+    pointer-events: none;
+  }
+  .liquid-dock-rail-under {
+    z-index: 0;
+  }
+  .liquid-dock-rail-over {
+    z-index: 2;
+  }
+  .liquid-dock-rail .liquid-lens-underlay[data-animate='true'],
+  .liquid-dock-rail .liquid-lens-glass[data-animate='true'] {
+    transition:
+      transform 0.42s cubic-bezier(0.22, 1.18, 0.36, 1),
+      box-shadow 0.26s ease,
+      background 0.22s ease,
+      opacity 0.20s ease;
+  }
+  .liquid-dock-mirror-grid {
+    display: grid;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    height: 100%;
   }
 
   /* Yon panel (HistoryDrawer) va qulaylik oynasi */
@@ -414,7 +456,7 @@ body {
     touch-action: pan-y;
   }
 
-  .liquid-track > :not(.liquid-lens-underlay):not(.liquid-lens-glass) {
+  .liquid-track > :not(.liquid-lens-underlay):not(.liquid-lens-glass):not(.liquid-dock-rail) {
     position: relative;
     z-index: 1;
   }
@@ -1520,6 +1562,76 @@ html.dark ::-webkit-scrollbar-thumb {
 html.dark ::-webkit-scrollbar-thumb:hover {
   background: rgba(255, 255, 255, 0.34);
   background-clip: content-box;
+}
+
+/* ==========================================================================
+   Mobil GPU optimallashtirish (smartfonlarda 60fps silliq sahifa almashinuvi)
+   ========================================================================== */
+@media (max-width: 767px) {
+  body,
+  html.dark body {
+    background-attachment: scroll;
+  }
+
+  /* 4 ta katta blur(84px/96px) animatsion qatlam o'rniga to'g'ridan-to'g'ri yumshoq radial nur */
+  .liquid-orb,
+  html.dark .liquid-orb {
+    animation: none !important;
+    filter: none !important;
+    will-change: auto;
+    opacity: 0.62;
+  }
+
+  /* Suzuvchi navigatsiya panellarida tiniq va yengil 16px Liquid Glass */
+  .glass-nav,
+  .glass-dock,
+  .glass-sheet,
+  .glass-dark-pill,
+  html.dark .glass-nav,
+  html.dark .glass-dock,
+  html.dark .glass-sheet {
+    backdrop-filter: blur(16px) saturate(160%);
+    -webkit-backdrop-filter: blur(16px) saturate(160%);
+  }
+
+  /* Kartalarda yengil 12px shisha (telefon GPU yuklamasini 4x kamaytiradi) */
+  .card,
+  .glass-dark,
+  html.dark .card {
+    backdrop-filter: blur(12px) saturate(145%);
+    -webkit-backdrop-filter: blur(12px) saturate(145%);
+  }
+
+  /* Ichki kichik plitka/chip/tugmalarda takroriy ichma-ich blur'ni olib tashlash (30+ render pass tejaladi) */
+  .glass-well,
+  .glass-tile,
+  .glass-segment,
+  .glass-pill,
+  .glass-footer,
+  .btn-primary,
+  .btn-accent,
+  .btn-secondary,
+  .icon-btn,
+  .input,
+  .badge,
+  .chip,
+  .liquid-switch {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  .glass-tile {
+    background: linear-gradient(155deg, rgba(255, 255, 255, 0.84) 0%, rgba(244, 250, 255, 0.72) 100%);
+  }
+  html.dark .glass-tile {
+    background: linear-gradient(155deg, rgba(255, 255, 255, 0.085) 0%, rgba(255, 255, 255, 0.035) 100%);
+  }
+  .glass-pill {
+    background: linear-gradient(160deg, rgba(255, 255, 255, 0.88) 0%, rgba(244, 250, 255, 0.78) 100%);
+  }
+  html.dark .glass-pill {
+    background: linear-gradient(160deg, rgba(24, 29, 38, 0.90) 0%, rgba(16, 20, 28, 0.86) 100%);
+  }
 }
 
 /* ==========================================================================

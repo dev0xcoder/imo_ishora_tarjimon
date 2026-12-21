@@ -23,11 +23,14 @@ export default function LiquidTrack({
   const mainStageRef = useRef(null)
   const cyanStageRef = useRef(null)
   const warmStageRef = useRef(null)
+  const mirrorSigRef = useRef('')
   const prevBoxRef = useRef(null)
   const moveTimerRef = useRef(null)
   const settleTimerRef = useRef(null)
   const movingRef = useRef(false)
   const readyRef = useRef(false)
+  const pendingSyncRef = useRef(false)
+  const measureActiveRef = useRef(null)
   const suppressClickRef = useRef(false)
   const dragRef = useRef({ active: false, moved: false, startX: 0, startY: 0, hoverKey: null })
 
@@ -62,19 +65,44 @@ export default function LiquidTrack({
     }, 330)
     settleTimerRef.current = setTimeout(() => {
       movingRef.current = false
+      // Agar sirpanish vaqtida oyna o'lchami o'zgargan bo'lsa, tinchlangach qayta moslash
+      if (pendingSyncRef.current) {
+        pendingSyncRef.current = false
+        requestAnimationFrame(() => measureActiveRef.current?.(false))
+      }
     }, 490)
   }, [clearGlideTimers])
 
-  // Linza ichidagi kattalashtirilgan optik nusxani haqiqiy tugmalar bilan pikselma-piksel sinxronlash
-  const syncMirror = useCallback(() => {
+  // Linza ichidagi kattalashtirilgan optik nusxani haqiqiy tugmalar bilan sinxronlash
+  // (har bosishda qayta klonlamasdan, faqat o'lcham/tarkib o'zgargandagina klonlaydi — 60fps!)
+  const syncMirror = useCallback((force = false) => {
     const track = trackRef.current
-    if (!track) return
+    const mainHost = mainStageRef.current
+    if (!track || !mainHost) return
     const items = Array.from(track.children).filter(
       (el) =>
         !el.classList.contains('liquid-lens-underlay') &&
         !el.classList.contains('liquid-lens-glass')
     )
-    const hosts = [mainStageRef.current, cyanStageRef.current, warmStageRef.current]
+    const sig = `${track.clientWidth}x${track.clientHeight}|${items.map((el) => `${el.offsetLeft},${el.offsetTop},${el.offsetWidth},${el.offsetHeight}`).join(';')}`
+
+    if (!force && mirrorSigRef.current === sig && mainHost.children.length === items.length) {
+      // Tugmalar o'rni o'zgarmagan — faqat aktiv rang/klassni tezkor yangilaymiz (0 DOM klonlash!)
+      for (let i = 0; i < items.length; i++) {
+        const src = items[i]
+        const dst = mainHost.children[i]
+        if (dst) {
+          dst.className = src.className
+          const isAct = src.getAttribute('data-liquid-active')
+          if (isAct) dst.setAttribute('data-liquid-active', isAct)
+          else dst.removeAttribute('data-liquid-active')
+        }
+      }
+      return
+    }
+
+    mirrorSigRef.current = sig
+    const hosts = [mainHost, cyanStageRef.current, warmStageRef.current]
     for (const host of hosts) {
       if (!host) continue
       const frag = document.createDocumentFragment()
@@ -147,16 +175,20 @@ export default function LiquidTrack({
   }, [syncMirror, triggerGlide])
 
   useLayoutEffect(() => {
+    measureActiveRef.current = measureActive
+  }, [measureActive])
+
+  useLayoutEffect(() => {
     measureActive(true)
   }, [activeKey, measureActive])
 
-  // Linza birinchi bor DOM ga chiqqanida optik nusxani darhol to'ldirish
+  // Linza birinchi bor DOM ga chiqqanida yoki track o'lchami o'zgarganda nusxani sinxronlash
   const hasBox = Boolean(box)
   useLayoutEffect(() => {
     if (hasBox) {
-      syncMirror()
+      syncMirror(false)
     }
-  }, [hasBox, activeKey, trackSize.width, trackSize.height, syncMirror])
+  }, [hasBox, trackSize.width, trackSize.height, syncMirror])
 
   // Ekran o'lchami yoki dock ixchamlashganda qayta o'lchash (sirpanishni buzmagan holda!)
   useEffect(() => {
@@ -164,7 +196,10 @@ export default function LiquidTrack({
     if (!track) return undefined
     let raf = 0
     const sync = () => {
-      if (movingRef.current) return
+      if (movingRef.current) {
+        pendingSyncRef.current = true
+        return
+      }
       cancelAnimationFrame(raf)
       raf = requestAnimationFrame(() => measureActive(false))
     }

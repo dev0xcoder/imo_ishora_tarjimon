@@ -31,11 +31,12 @@ const CAPABILITIES = [
 ]
 
 export default function HomePage() {
-  const [model, setModel] = useState(null)
+  const [model, setModel] = useState(() => api.peekModelStatus())
 
   useEffect(() => {
+    if (model) return
     api.modelStatus().then(setModel).catch(() => {})
-  }, [])
+  }, [model])
 
   return (
     <div className="bg-grid">

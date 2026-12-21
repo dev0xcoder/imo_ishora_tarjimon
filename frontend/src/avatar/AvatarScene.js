@@ -16,6 +16,23 @@ export const CAMERA_PRESETS = {
 
 const MODEL_URL = '/models/interpreter.glb'
 
+// 3D GLB faylini xotirada keshlash — sahifalar orasida qayta yuklash kechikishini yo'qotadi
+let cachedModelBufferPromise = null
+function fetchModelBuffer() {
+  if (!cachedModelBufferPromise) {
+    cachedModelBufferPromise = fetch(MODEL_URL)
+      .then((res) => {
+        if (!res.ok) throw new Error(`GLB HTTP ${res.status}`)
+        return res.arrayBuffer()
+      })
+      .catch((err) => {
+        cachedModelBufferPromise = null
+        throw err
+      })
+  }
+  return cachedModelBufferPromise
+}
+
 function createStudioBackdropTexture() {
   const canvas = document.createElement('canvas')
   canvas.width = 512
@@ -72,8 +89,10 @@ export class AvatarScene {
     }
     this._applyCameraImmediate()
 
+    const isMobileGpu = typeof window !== 'undefined' && window.innerWidth < 768
+    this._isMobileGpu = isMobileGpu
     this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' })
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2))
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobileGpu ? 1.5 : 2))
     this.renderer.setSize(width, height, false)
     this.renderer.outputColorSpace = THREE.SRGBColorSpace
     this.renderer.shadowMap.enabled = true
@@ -238,7 +257,8 @@ export class AvatarScene {
     const key = new THREE.DirectionalLight(0xfffcf5, 1.65)
     key.position.set(0.85, 2.25, 2.05)
     key.castShadow = true
-    key.shadow.mapSize.set(2048, 2048)
+    const shadowRes = this._isMobileGpu ? 1024 : 2048
+    key.shadow.mapSize.set(shadowRes, shadowRes)
     key.shadow.camera.near = 0.6
     key.shadow.camera.far = 4.6
     key.shadow.camera.left = -0.62
@@ -285,14 +305,14 @@ export class AvatarScene {
   // ------------------------------------------------------------ 3D GLB Avatar yuklash
   async _loadAvatarModel() {
     try {
-      await MeshoptDecoder.ready
+      const [buffer] = await Promise.all([fetchModelBuffer(), MeshoptDecoder.ready])
       if (this.disposed) return
 
       const loader = new GLTFLoader()
       loader.setMeshoptDecoder(MeshoptDecoder)
 
       const gltf = await new Promise((resolve, reject) => {
-        loader.load(MODEL_URL, resolve, undefined, reject)
+        loader.parse(buffer.slice(0), '', resolve, reject)
       })
       if (this.disposed) return
 
@@ -368,30 +388,38 @@ export class AvatarScene {
     el.removeEventListener('pointercancel', this._onPointerUp)
     el.removeEventListener('wheel', this._onWheel)
     el.removeEventListener('dblclick', this._onDblClick)
+    el.remove()
 
-    const disposedGeos = new Set()
-    const disposedMats = new Set()
-    this.scene.traverse((obj) => {
-      if (obj.geometry && !disposedGeos.has(obj.geometry)) {
-        disposedGeos.add(obj.geometry)
-        obj.geometry.dispose()
-      }
-      if (obj.material) {
-        const mats = Array.isArray(obj.material) ? obj.material : [obj.material]
-        for (const m of mats) {
-          if (m && !disposedMats.has(m)) {
-            disposedMats.add(m)
-            if (m.map) m.map.dispose()
-            if (m.normalMap) m.normalMap.dispose()
-            if (m.roughnessMap) m.roughnessMap.dispose()
-            m.dispose()
+    // Og'ir WebGL xotirasini bo'shatishni sahifa almashish animatsiyasidan keyinga suramiz (0ms qotish)
+    const scene = this.scene
+    const bgTexture = this._bgTexture
+    const envRT = this._envRT
+    const renderer = this.renderer
+    const releaseGpu = () => {
+      const disposedGeos = new Set()
+      const disposedMats = new Set()
+      scene.traverse((obj) => {
+        if (obj.geometry && !disposedGeos.has(obj.geometry)) {
+          disposedGeos.add(obj.geometry)
+          obj.geometry.dispose()
+        }
+        if (obj.material) {
+          const mats = Array.isArray(obj.material) ? obj.material : [obj.material]
+          for (const m of mats) {
+            if (m && !disposedMats.has(m)) {
+              disposedMats.add(m)
+              if (m.map) m.map.dispose()
+              if (m.normalMap) m.normalMap.dispose()
+              if (m.roughnessMap) m.roughnessMap.dispose()
+              m.dispose()
+            }
           }
         }
-      }
-    })
-    if (this._bgTexture) this._bgTexture.dispose()
-    if (this._envRT) this._envRT.dispose()
-    this.renderer.dispose()
-    el.remove()
+      })
+      if (bgTexture) bgTexture.dispose()
+      if (envRT) envRT.dispose()
+      renderer.dispose()
+    }
+    setTimeout(releaseGpu, 460)
   }
 }

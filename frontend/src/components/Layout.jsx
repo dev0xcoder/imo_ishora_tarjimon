@@ -2,9 +2,11 @@ import {
   ArrowRight, BookOpen, Contrast, GraduationCap, Hand, Home, Info,
   Languages, SlidersHorizontal, Type,
 } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { startTransition, useEffect, useRef, useState } from 'react'
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
+import { api } from '../api/client'
 import { FONT_SCALES, useAccessibility } from '../context/AccessibilityContext'
+import LiquidDock from './LiquidDock'
 import LiquidToggle from './LiquidToggle'
 import LiquidTrack from './LiquidTrack'
 
@@ -42,46 +44,112 @@ const NAV_ITEMS = [
 export default function Layout({ children }) {
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [dockCompact, setDockCompact] = useState(false)
+  const [pendingNav, setPendingNav] = useState(null)
   const { fontScale, highContrast, theme, setFontScale, toggleContrast, toggleTheme } = useAccessibility()
   const isDark = theme === 'dark' && !highContrast
   const settingsRef = useRef(null)
   const lastScrollY = useRef(0)
+  const scrollAccum = useRef(0)
+  const dockCompactRef = useRef(false)
   const location = useLocation()
   const navigate = useNavigate()
-  const activeNavKey = NAV_ITEMS.find((item) => item.match(location.pathname))?.to || ''
+  const routeNavKey = NAV_ITEMS.find((item) => item.match(location.pathname))?.to || ''
+  const activeNavKey = pendingNav ?? routeNavKey
+  const pageTransitionKey = routeNavKey || location.pathname
 
-  // Sahifa o'zgarganda oynani yopish, dock'ni kengaytirish va tepaga qaytish
+  const setCompactSafe = (next) => {
+    if (dockCompactRef.current === next) return
+    dockCompactRef.current = next
+    setDockCompact(next)
+  }
+
+  // Bo'sh vaqtda asosiy lug'at/status ma'lumotlarini fonda oldindan keshlash (0ms O'rganish sahifasi uchun)
   useEffect(() => {
+    const timer = setTimeout(() => api.prefetchCore(), 900)
+    return () => clearTimeout(timer)
+  }, [])
+
+  // Sahifa o'zgarganda oynani yopish, dock'ni kengaytirish va tepaga sakramasdan qaytish
+  useEffect(() => {
+    setPendingNav(null)
     setSettingsOpen(false)
-    setDockCompact(false)
+    setCompactSafe(false)
     lastScrollY.current = 0
-    window.scrollTo(0, 0)
+    scrollAccum.current = 0
+    if (window.scrollY > 0) {
+      window.scrollTo({ top: 0, left: 0, behavior: 'instant' })
+    }
   }, [location.pathname])
 
-  // Telefonda pastga aylantirganda pastki dock'ni ixchamlashtirish (iOS minimize-on-scroll)
+  const handleNavGo = (to, e) => {
+    if (e) {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return
+      e.preventDefault()
+    }
+    if (to === routeNavKey) {
+      setCompactSafe(false)
+      return
+    }
+    // 1) Darhol (0ms) Liquid Glass linzani yangi tugmaga silliq sirpantirish
+    setPendingNav(to)
+    // 2) Yangi sahifani non-blocking transition ichida ochish
+    startTransition(() => {
+      navigate(to)
+    })
+  }
+
+  // Telefonda pastga aylantirganda pastki dock'ni silliq ixchamlashtirish (iOS hysteresis minimize-on-scroll)
   useEffect(() => {
     let ticking = false
+    const evaluate = () => {
+      const y = Math.max(0, window.scrollY || 0)
+      const vh = window.visualViewport?.height || window.innerHeight || 0
+      const sh = document.documentElement.scrollHeight || 0
+      const maxScroll = Math.max(0, sh - vh)
+      const delta = y - lastScrollY.current
+      lastScrollY.current = y
+
+      // Juda qisqa sahifada, tepada yoki pastki footer yonida doim keng holatda turadi
+      if (maxScroll < 180 || y < 56 || y >= maxScroll - 110) {
+        scrollAccum.current = 0
+        setCompactSafe(false)
+        return
+      }
+
+      if (delta === 0) return
+
+      // Yo'nalish o'zgarsa jamlangan delta qayta boshlanadi (tebranish/bounce himoyasi)
+      if ((delta > 0 && scrollAccum.current < 0) || (delta < 0 && scrollAccum.current > 0)) {
+        scrollAccum.current = 0
+      }
+      scrollAccum.current += delta
+
+      if (scrollAccum.current > 24 && y > 96) {
+        scrollAccum.current = 0
+        setCompactSafe(true)
+      } else if (scrollAccum.current < -18) {
+        scrollAccum.current = 0
+        setCompactSafe(false)
+      }
+    }
+
     const onScroll = () => {
       if (ticking) return
       ticking = true
       requestAnimationFrame(() => {
-        const y = Math.max(0, window.scrollY || 0)
-        const delta = y - lastScrollY.current
-        const nearBottom = y + window.innerHeight >= document.documentElement.scrollHeight - 40
-
-        if (y < 48 || nearBottom) {
-          setDockCompact(false)
-        } else if (delta > 8 && y > 80) {
-          setDockCompact(true)
-        } else if (delta < -6) {
-          setDockCompact(false)
-        }
-        lastScrollY.current = y
+        evaluate()
         ticking = false
       })
     }
+
     window.addEventListener('scroll', onScroll, { passive: true })
-    return () => window.removeEventListener('scroll', onScroll)
+    window.addEventListener('resize', onScroll, { passive: true })
+    window.visualViewport?.addEventListener('resize', onScroll, { passive: true })
+    return () => {
+      window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('resize', onScroll)
+      window.visualViewport?.removeEventListener('resize', onScroll)
+    }
   }, [])
 
   // Tashqariga bosilganda yoki Escape bosilganda qulaylik oynasini yopish
@@ -145,12 +213,12 @@ export default function Layout({ children }) {
             as="nav"
             activeKey={activeNavKey}
             scrubbable
-            onSelectKey={(to) => navigate(to)}
+            onSelectKey={(to) => handleNavGo(to)}
             className="glass-nav pointer-events-auto hidden h-[54px] shrink-0 items-center gap-0.5 rounded-full p-1.5 md:flex sm:h-[58px] lg:gap-1"
             aria-label="Asosiy menyu"
           >
-            {NAV_ITEMS.map(({ to, label, icon: Icon, match }) => {
-              const active = match(location.pathname)
+            {NAV_ITEMS.map(({ to, label, icon: Icon }) => {
+              const active = activeNavKey === to
               return (
                 <NavLink
                   key={to}
@@ -158,6 +226,7 @@ export default function Layout({ children }) {
                   draggable={false}
                   data-liquid-key={to}
                   data-liquid-active={active ? 'true' : undefined}
+                  onClick={(e) => handleNavGo(to, e)}
                   className={`inline-flex h-full select-none items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-xs font-semibold transition-colors duration-200 lg:gap-2 lg:px-4 lg:text-sm ${
                     active ? 'text-brand-700' : 'text-ink-soft hover:text-ink'
                   }`}
@@ -266,7 +335,9 @@ export default function Layout({ children }) {
       </header>
 
       <main id="asosiy-mazmun" className="flex-1">
-        {children}
+        <div key={pageTransitionKey} className="page-stage-enter">
+          {children}
+        </div>
       </main>
 
       <footer className="glass-footer mt-14 pt-6 pb-28 sm:mt-20 sm:py-7 md:pb-7">
@@ -283,39 +354,17 @@ export default function Layout({ children }) {
         </div>
       </footer>
 
-      {/* Smartfonlar uchun 4 ta bo'limli suzuvchi Liquid Glass dock (skroll qilganda ixchamlashadi) */}
+      {/* Smartfonlar uchun 4 ta bo'limli suzuvchi Liquid Glass dock (skroll qilganda linza bilan birga silliq ixchamlashadi) */}
       <nav
         aria-label="Tezkor mobil navigatsiya"
         className="pointer-events-none fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 flex justify-center md:hidden"
       >
-        <LiquidTrack
+        <LiquidDock
+          items={NAV_ITEMS}
           activeKey={activeNavKey}
-          scrubbable
-          onSelectKey={(to) => navigate(to)}
-          data-compact={dockCompact ? 'true' : 'false'}
-          className="glass-dock mobile-dock pointer-events-auto grid w-full grid-cols-4 gap-1 rounded-full"
-        >
-          {NAV_ITEMS.map(({ to, shortLabel, icon: Icon, match }) => {
-            const active = match(location.pathname)
-            return (
-              <NavLink
-                key={to}
-                to={to}
-                draggable={false}
-                data-liquid-key={to}
-                data-liquid-active={active ? 'true' : undefined}
-                aria-label={shortLabel}
-                onClick={() => setDockCompact(false)}
-                className={`mobile-dock-item flex select-none flex-col items-center justify-center rounded-full px-1 font-bold transition-colors duration-200 ${
-                  active ? 'text-brand-700' : 'text-ink-muted hover:text-ink'
-                }`}
-              >
-                <Icon className="mobile-dock-icon shrink-0" aria-hidden="true" />
-                <span className="mobile-dock-label truncate">{shortLabel}</span>
-              </NavLink>
-            )
-          })}
-        </LiquidTrack>
+          compact={dockCompact}
+          onSelect={handleNavGo}
+        />
       </nav>
     </div>
   )
